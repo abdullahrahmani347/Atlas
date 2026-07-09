@@ -9,10 +9,13 @@ import LiveDemo from "@/components/atlas/live-demo";
 import Showcase from "@/components/atlas/showcase";
 import Footer from "@/components/atlas/footer";
 import ScrollProgress from "@/components/atlas/scroll-progress";
+import BootLoader from "@/components/atlas/boot-loader";
+import MobileDemoCta from "@/components/atlas/mobile-demo-cta";
 
 export default function Home() {
   return (
     <div className="relative min-h-[100svh] flex flex-col bg-background text-foreground overflow-hidden">
+      <BootLoader />
       <ScrollProgress />
       <Navbar />
       <main className="flex-1">
@@ -23,6 +26,7 @@ export default function Home() {
         <Showcase />
       </main>
       <Footer />
+      <MobileDemoCta />
     </div>
   );
 }

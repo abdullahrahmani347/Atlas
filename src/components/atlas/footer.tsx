@@ -4,15 +4,10 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  ArrowRight,
-  Sparkles,
-  Github,
-  Twitter,
-  Linkedin,
-} from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Reveal } from "./reveal";
+import AnimatedSocials from "./animated-socials";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -109,20 +104,7 @@ export default function Footer() {
                 The AI-native portfolio builder. Describe your work. Ship a
                 portfolio that gets you hired.
               </p>
-              <div className="flex items-center gap-3 mt-5">
-                {[Twitter, Github, Linkedin].map((Icon, i) => (
-                  <motion.a
-                    key={i}
-                    href="#"
-                    whileHover={{ y: -2, scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="w-9 h-9 rounded-lg glass flex items-center justify-center text-foreground/60 hover:text-foreground hover:bg-white/10 transition-colors"
-                    aria-label="social link"
-                  >
-                    <Icon className="w-4 h-4" />
-                  </motion.a>
-                ))}
-              </div>
+              <AnimatedSocials />
             </div>
 
             <div>
