@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 declare global {
   interface Window {
@@ -19,19 +18,14 @@ export default function BootLoader() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
 
-    // If already booted (HMR), don't show
     if (window.__atlasBooted) {
       return;
     }
     window.__atlasBooted = true;
 
-    // Show the boot loader
     setShow(true);
 
-    // Hide after 1.4s
     const t = setTimeout(() => setShow(false), 1400);
-
-    // Safety net: force-hide after 4s no matter what
     const safety = setTimeout(() => setShow(false), 4000);
 
     return () => {
@@ -40,71 +34,75 @@ export default function BootLoader() {
     };
   }, []);
 
-  // Don't render until mounted (prevents hydration mismatch)
   if (!mounted) return null;
 
+  if (!show) return null;
+
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -10, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#08070C] pointer-events-none"
-        >
-          {/* Background glow — single accent */}
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-accent/[0.08] blur-[120px]" />
-          </div>
+    <div
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#08070C] pointer-events-none boot-fade-out"
+      style={{ animation: "bootFadeOut 0.5s ease 0.9s forwards" }}
+    >
+      <style>{`
+        @keyframes bootFadeOut {
+          to { opacity: 0; transform: translateY(-10px); }
+        }
+        @keyframes bootLetterIn {
+          from { transform: translateY(24px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes bootFadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes bootProgress {
+          from { width: 0%; }
+          to { width: 100%; }
+        }
+      `}</style>
 
-          {/* ATLAS letters — serif, with blinking cursor */}
-          <div className="flex items-center gap-0.5 mb-6 overflow-hidden">
-            {LETTERS.map((letter, i) => (
-              <motion.span
-                key={i}
-                initial={{ y: 24, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{
-                  duration: 0.45,
-                  delay: 0.15 + i * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="font-serif text-4xl tracking-[0.1em] text-foreground"
-              >
-                {letter}
-              </motion.span>
-            ))}
-            {/* Blinking cursor */}
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="font-serif text-4xl text-accent animate-blink ml-1"
-            >
-              |
-            </motion.span>
-          </div>
+      {/* Background glow */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-accent/[0.08] blur-[120px]" />
+      </div>
 
-          {/* Tagline */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.4 }}
-            className="label-mono text-foreground/40 mb-8"
+      {/* ATLAS letters */}
+      <div className="flex items-center gap-0.5 mb-6 overflow-hidden">
+        {LETTERS.map((letter, i) => (
+          <span
+            key={i}
+            className="font-serif text-4xl tracking-[0.1em] text-foreground"
+            style={{
+              animation: `bootLetterIn 0.45s ease ${0.15 + i * 0.06}s forwards`,
+              opacity: 0,
+            }}
           >
-            preparing your canvas
-          </motion.p>
+            {letter}
+          </span>
+        ))}
+        <span
+          className="font-serif text-4xl text-accent animate-blink ml-1"
+          style={{ animation: "bootFadeIn 0.4s ease 0.5s forwards, blink 1.2s steps(2) 0.5s infinite", opacity: 0 }}
+        >
+          |
+        </span>
+      </div>
 
-          {/* Progress bar — thin, accent */}
-          <div className="w-32 h-px bg-foreground/10 overflow-hidden">
-            <motion.div
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1.1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full bg-accent"
-            />
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+      {/* Tagline */}
+      <p
+        className="label-mono text-foreground/40 mb-8"
+        style={{ animation: "bootFadeIn 0.4s ease 0.5s forwards", opacity: 0 }}
+      >
+        preparing your canvas
+      </p>
+
+      {/* Progress bar */}
+      <div className="w-32 h-px bg-foreground/10 overflow-hidden">
+        <div
+          className="h-full bg-accent"
+          style={{ animation: "bootProgress 1.1s ease 0.2s forwards" }}
+        />
+      </div>
+    </div>
   );
 }
