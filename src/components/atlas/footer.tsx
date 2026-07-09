@@ -104,7 +104,7 @@ export default function Footer() {
             <div className="md:col-span-4">
               <div className="label-mono text-foreground/40 mb-4">Colophon</div>
               <p className="text-sm text-foreground/60 leading-relaxed mb-4">
-                Set in <span className="font-serif italic">Instrument Serif</span> & Inter. Rendered with three.js. Drafted by an AI that read 4,000 portfolios so you don't have to write one from scratch.
+                Set in <span className="font-serif italic">Instrument Serif</span> & Inter. Rendered with CSS & Framer Motion. Drafted by an AI that read 4,000 portfolios so you don't have to write one from scratch.
               </p>
               <div className="flex items-center gap-2 text-xs text-foreground/40">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />

@@ -7,16 +7,13 @@ import { usePortfolioStore } from "@/store/portfolio-store";
 import { useToast } from "@/hooks/use-toast";
 
 export default function PublishButton() {
-  const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<{ url: string } | null>(null);
   const [copied, setCopied] = useState(false);
-  const { publish, publishedSlug, heroHeadline } = usePortfolioStore();
+  const { publish, publishedSlug, heroHeadline, publishing } = usePortfolioStore();
   const { toast } = useToast();
 
   const handlePublish = async () => {
-    setPublishing(true);
     const result = await publish();
-    setPublishing(false);
     if (result) {
       setPublished({ url: result.url });
       toast({

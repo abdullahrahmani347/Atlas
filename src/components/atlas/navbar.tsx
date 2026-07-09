@@ -139,6 +139,10 @@ export default function Navbar() {
                       <span className="font-serif text-lg">{link.label}</span>
                     </motion.a>
                   ))}
+                  <div className="h-px bg-border my-2" />
+                  <div className="px-4 py-2">
+                    <PortfolioDropdown />
+                  </div>
                   <a
                     href="#demo"
                     onClick={() => setMobileOpen(false)}

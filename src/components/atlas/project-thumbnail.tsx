@@ -24,12 +24,17 @@ export default function ProjectThumbnail({
   const generate = async () => {
     setLoading(true);
     try {
-      const prompt = `${project.name}. ${project.role}. ${project.outcome}`.trim();
+      // Build a meaningful prompt, falling back to a generic one if fields are empty
+      const parts = [project.name, project.role, project.outcome].filter((s) => s && s.trim() && !s.startsWith("New project") && !s.startsWith("Your role"));
+      const prompt = parts.length > 0
+        ? parts.join(". ")
+        : "abstract creative work, design, technology, innovation";
       const res = await fetch("/api/atlas/image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.dataUri) {
         onGenerate(data.dataUri);

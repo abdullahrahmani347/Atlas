@@ -60,6 +60,7 @@ export default function LiveDemo() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState<"role" | "import">("role");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const creatingRef = useRef(false);
   const { toast } = useToast();
 
   const {
@@ -100,8 +101,14 @@ export default function LiveDemo() {
   useEffect(() => {
     if (!dirty) return;
     const t = setTimeout(() => {
-      if (id) savePortfolio();
-      else if (heroHeadline || about || projects.length) createPortfolio();
+      if (id) {
+        savePortfolio();
+      } else if ((heroHeadline || about || projects.length) && !creatingRef.current) {
+        creatingRef.current = true;
+        createPortfolio().finally(() => {
+          creatingRef.current = false;
+        });
+      }
     }, 2500);
     return () => clearTimeout(t);
   }, [dirty, heroHeadline, heroSubhead, about, projects, skills, cta, sections, template, themeId, dark, radius, fontSize, id, savePortfolio, createPortfolio]);
@@ -121,6 +128,7 @@ export default function LiveDemo() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ messages: next }),
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const reply: string = data.reply ?? "Sorry — I couldn't generate that. Try again.";
         setMessages((m) => [...m, { role: "assistant", content: reply }]);

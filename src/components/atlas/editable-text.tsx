@@ -88,6 +88,7 @@ export default function EditableText({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: value, tone, context }),
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.text) {
           onChange(data.text);

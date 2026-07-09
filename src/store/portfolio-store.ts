@@ -258,6 +258,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.heroHeadline || data.about || data.projects?.length) {
         const s = get();
@@ -341,6 +342,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           publishedSlug: s.publishedSlug,
         }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data.portfolio) {
         set({
@@ -388,6 +390,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           publishedSlug: s.publishedSlug,
         }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       set({ saving: false, dirty: false });
       await get().loadSavedPortfolios();

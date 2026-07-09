@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, X, Loader2, Sparkles, FileText } from "lucide-react";
 import { usePortfolioStore } from "@/store/portfolio-store";
@@ -45,6 +45,11 @@ export default function GuidedOnboarding({ onComplete, onClose, initialStep = "r
   const [importing, setImporting] = useState(false);
   const { importFromText } = usePortfolioStore();
   const { toast } = useToast();
+
+  // Reset state when initialStep changes (i.e., when reopened with a different tab)
+  useEffect(() => {
+    setStep(initialStep);
+  }, [initialStep]);
 
   const canProceed = () => {
     if (step === "role") return role.trim().length > 1;

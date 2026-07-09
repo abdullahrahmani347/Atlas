@@ -294,6 +294,15 @@ function SectionEditor({
                 style={{ color: previewMuted, fontFamily: bodyFont }}
               />
             )}
+            {!item.description && (
+              <button
+                onClick={() => onUpdateItem(i, { description: " " })}
+                data-cursor="add"
+                className="label-mono text-foreground/20 hover:text-accent transition-colors text-[10px] mt-1"
+              >
+                + Add description
+              </button>
+            )}
           </div>
         ))}
         <button
