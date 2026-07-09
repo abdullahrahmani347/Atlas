@@ -1,17 +1,19 @@
-"use client";
-
+import dynamic from "next/dynamic";
 import Navbar from "@/components/atlas/navbar";
 import Hero from "@/components/atlas/hero";
-import Capabilities from "@/components/atlas/features";
-import HowItWorks from "@/components/atlas/how-it-works";
-import LiveDemo from "@/components/atlas/live-demo";
-import Manifesto from "@/components/atlas/manifesto";
-import Showcase from "@/components/atlas/showcase";
-import Footer from "@/components/atlas/footer";
 import ScrollProgress from "@/components/atlas/scroll-progress";
 import BootLoader from "@/components/atlas/boot-loader";
-import MobileDemoCta from "@/components/atlas/mobile-demo-cta";
 import CustomCursor from "@/components/atlas/custom-cursor";
+
+// Lazy-load below-the-fold components to reduce initial JS bundle size
+// This prevents the dev server from running out of memory during compilation
+const Capabilities = dynamic(() => import("@/components/atlas/features"));
+const HowItWorks = dynamic(() => import("@/components/atlas/how-it-works"));
+const LiveDemo = dynamic(() => import("@/components/atlas/live-demo"));
+const Manifesto = dynamic(() => import("@/components/atlas/manifesto"));
+const Showcase = dynamic(() => import("@/components/atlas/showcase"));
+const Footer = dynamic(() => import("@/components/atlas/footer"));
+const MobileDemoCta = dynamic(() => import("@/components/atlas/mobile-demo-cta"));
 
 export default function Home() {
   return (

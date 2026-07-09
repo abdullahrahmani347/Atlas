@@ -12,20 +12,32 @@ declare global {
 const LETTERS = "ATLAS".split("");
 
 export default function BootLoader() {
-  const [show, setShow] = useState(true);
+  const [show, setShow] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
+
     // If already booted (HMR), don't show
     if (window.__atlasBooted) {
-      setShow(false);
       return;
     }
     window.__atlasBooted = true;
+
+    // Show the boot loader
+    setShow(true);
+
+    // Hide after 1.4s
     const t = setTimeout(() => setShow(false), 1400);
-    return () => clearTimeout(t);
+
+    // Safety net: force-hide after 4s no matter what
+    const safety = setTimeout(() => setShow(false), 4000);
+
+    return () => {
+      clearTimeout(t);
+      clearTimeout(safety);
+    };
   }, []);
 
   // Don't render until mounted (prevents hydration mismatch)
