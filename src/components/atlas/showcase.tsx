@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Activity, Users, Globe2, TrendingUp } from "lucide-react";
+import { Reveal, StaggerGroup, staggerItem } from "./reveal";
 
 interface Stat {
   label: string;
@@ -12,7 +13,6 @@ interface Stat {
   color: string;
   base: number;
   perSecond: number;
-  format?: (v: number) => string;
 }
 
 const STATS: Stat[] = [
@@ -77,19 +77,19 @@ function StatCard({ stat, index }: { stat: Stat; index: number }) {
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="relative p-6 rounded-2xl glass overflow-hidden group"
+      variants={staggerItem}
+      className="relative p-5 sm:p-6 rounded-2xl glass-card overflow-hidden group"
     >
       {/* Hover glow */}
       <div
-        className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-60 transition-opacity"
+        className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-60 transition-opacity duration-500"
         style={{ background: stat.color }}
       />
 
       <div className="relative flex items-start justify-between mb-3">
-        <div
+        <motion.div
+          whileHover={{ rotate: 8, scale: 1.08 }}
+          transition={{ type: "spring", stiffness: 300, damping: 15 }}
           className="w-10 h-10 rounded-xl flex items-center justify-center"
           style={{
             background: `${stat.color}22`,
@@ -97,21 +97,21 @@ function StatCard({ stat, index }: { stat: Stat; index: number }) {
           }}
         >
           <Icon className="w-5 h-5" style={{ color: stat.color }} />
-        </div>
+        </motion.div>
         <div className="flex items-center gap-1.5">
           <span
             className="w-1.5 h-1.5 rounded-full animate-pulse"
             style={{ background: stat.color }}
           />
-          <span className="text-[10px] uppercase tracking-wider text-foreground/40">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-foreground/40">
             Live
           </span>
         </div>
       </div>
 
       <div
-        className="text-3xl sm:text-4xl font-bold tabular-nums"
-        style={{ color: stat.color }}
+        className="text-3xl sm:text-4xl font-display font-bold tabular-nums"
+        style={{ color: stat.color, letterSpacing: "-0.02em" }}
       >
         {formatValue(liveValue, stat.decimals, stat.suffix)}
       </div>
@@ -122,39 +122,33 @@ function StatCard({ stat, index }: { stat: Stat; index: number }) {
 
 export default function Showcase() {
   return (
-    <section id="showcase" className="relative py-24 sm:py-32">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto mb-14"
-        >
+    <section id="showcase" className="relative py-[var(--space-section)]">
+      <div className="container mx-auto px-4 sm:px-6">
+        <Reveal className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass mb-5">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-atlas-pink opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-atlas-pink" />
             </span>
-            <span className="text-xs font-medium text-foreground/80">
+            <span className="text-xs font-medium text-foreground/80 tracking-wide">
               Live platform metrics
             </span>
           </div>
-          <h2 className="text-4xl sm:text-5xl font-bold tracking-tight">
+          <h2 className="text-h2">
             What Atlas is doing{" "}
             <span className="text-gradient-cyan">right now</span>.
           </h2>
-          <p className="mt-5 text-lg text-foreground/65">
+          <p className="mt-5 text-lead text-foreground/65">
             Real numbers, ticking live. Atlas ships portfolios every minute of
             every day.
           </p>
-        </motion.div>
+        </Reveal>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
+        <StaggerGroup className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-6xl mx-auto">
           {STATS.map((s, i) => (
             <StatCard key={s.label} stat={s} index={i} />
           ))}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );

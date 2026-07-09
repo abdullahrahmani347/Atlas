@@ -8,10 +8,12 @@ import HowItWorks from "@/components/atlas/how-it-works";
 import LiveDemo from "@/components/atlas/live-demo";
 import Showcase from "@/components/atlas/showcase";
 import Footer from "@/components/atlas/footer";
+import ScrollProgress from "@/components/atlas/scroll-progress";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-hidden">
+    <div className="relative min-h-[100svh] flex flex-col bg-background text-foreground overflow-hidden">
+      <ScrollProgress />
       <Navbar />
       <main className="flex-1">
         <Hero />
