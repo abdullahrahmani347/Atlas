@@ -155,12 +155,28 @@ export default function LiveDemo() {
   );
 
   const handleSave = async () => {
-    if (id) {
-      const ok = await savePortfolio();
-      toast({ title: ok ? "Saved" : "Save failed" });
-    } else {
-      const newId = await createPortfolio();
-      toast({ title: newId ? "Saved" : "Save failed" });
+    try {
+      if (id) {
+        const ok = await savePortfolio();
+        toast({
+          title: ok ? "Saved" : "Save failed",
+          description: ok ? undefined : "The server may be restarting. Try again.",
+          variant: ok ? "default" : "destructive",
+        });
+      } else {
+        const newId = await createPortfolio();
+        toast({
+          title: newId ? "Saved" : "Save failed",
+          description: newId ? undefined : "The server may be restarting. Try again.",
+          variant: newId ? "default" : "destructive",
+        });
+      }
+    } catch {
+      toast({
+        title: "Save failed",
+        description: "Network error. Try again in a moment.",
+        variant: "destructive",
+      });
     }
   };
 

@@ -402,9 +402,11 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   loadSavedPortfolios: async () => {
     try {
       const res = await fetch("/api/atlas/portfolios");
+      if (!res.ok) return;
       const data = await res.json();
       set({ savedPortfolios: data.portfolios ?? [] });
     } catch (err) {
+      // Silently fail — the dropdown just won't show saved portfolios
       console.error("[loadSavedPortfolios]", err);
     }
   },
@@ -412,6 +414,10 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   loadPortfolio: async (id) => {
     try {
       const res = await fetch(`/api/atlas/portfolios/${id}`);
+      if (!res.ok) {
+        console.error("[loadPortfolio] HTTP", res.status);
+        return false;
+      }
       const data = await res.json();
       if (data.portfolio) {
         const p = data.portfolio;
@@ -445,7 +451,8 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
 
   deletePortfolio: async (id) => {
     try {
-      await fetch(`/api/atlas/portfolios/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/atlas/portfolios/${id}`, { method: "DELETE" });
+      if (!res.ok) return;
       await get().loadSavedPortfolios();
       if (get().id === id) {
         get().newPortfolio();

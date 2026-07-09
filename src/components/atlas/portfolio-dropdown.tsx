@@ -25,10 +25,16 @@ export default function PortfolioDropdown() {
   }, [loadSavedPortfolios]);
 
   const handleLoad = async (pid: string) => {
-    const ok = await loadPortfolio(pid);
     setOpen(false);
+    const ok = await loadPortfolio(pid);
     if (ok) {
       toast({ title: "Portfolio loaded" });
+    } else {
+      toast({
+        title: "Couldn't load portfolio",
+        description: "The server may be restarting. Try again in a moment.",
+        variant: "destructive",
+      });
     }
   };
 
