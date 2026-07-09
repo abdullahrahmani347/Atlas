@@ -4,12 +4,15 @@ import { create } from "zustand";
 import type {
   Portfolio,
   PortfolioProject,
+  CustomSection,
+  SectionType,
+  SectionItem,
   TemplateId,
   ThemeId,
 } from "@/lib/atlas/types";
+import { SECTION_TYPE_PLACEHOLDERS } from "@/lib/atlas/types";
 
 interface PortfolioState {
-  // Current working portfolio
   id: string | null;
   title: string;
   heroHeadline: string;
@@ -18,18 +21,19 @@ interface PortfolioState {
   projects: PortfolioProject[];
   skills: string[];
   cta: string;
+  sections: CustomSection[];
   template: TemplateId;
   theme: ThemeId;
   dark: boolean;
   radius: number;
   fontSize: number;
+  publishedSlug: string | null;
 
-  // UI state
   dirty: boolean;
   saving: boolean;
+  publishing: boolean;
   savedPortfolios: Portfolio[];
 
-  // Actions
   setField: <K extends keyof PortfolioState>(key: K, value: PortfolioState[K]) => void;
   setFromParsed: (data: Partial<PortfolioState>) => void;
   updateProject: (index: number, patch: Partial<PortfolioProject>) => void;
@@ -38,6 +42,21 @@ interface PortfolioState {
   setProjectThumbnail: (index: number, dataUri: string) => void;
   addSkill: (skill: string) => void;
   removeSkill: (index: number) => void;
+
+  // Sections (F10)
+  addSection: (type: SectionType) => void;
+  removeSection: (sectionId: string) => void;
+  moveSection: (sectionId: string, direction: "up" | "down") => void;
+  updateSectionTitle: (sectionId: string, title: string) => void;
+  addSectionItem: (sectionId: string) => void;
+  removeSectionItem: (sectionId: string, itemIndex: number) => void;
+  updateSectionItem: (sectionId: string, itemIndex: number, patch: Partial<SectionItem>) => void;
+
+  // Import (F8)
+  importFromText: (text: string) => Promise<boolean>;
+
+  // Publish (F12)
+  publish: () => Promise<{ url: string; alreadyPublished: boolean } | null>;
 
   // Persistence
   createPortfolio: () => Promise<string | null>;
@@ -57,14 +76,21 @@ const EMPTY_STATE = {
   projects: [] as PortfolioProject[],
   skills: [] as string[],
   cta: "",
+  sections: [] as CustomSection[],
   template: "editorial" as TemplateId,
   theme: "vermillion" as ThemeId,
   dark: true,
   radius: 8,
   fontSize: 16,
+  publishedSlug: null as string | null,
   dirty: false,
   saving: false,
+  publishing: false,
 };
+
+function genId(): string {
+  return Math.random().toString(36).slice(2, 10);
+}
 
 export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   ...EMPTY_STATE,
@@ -121,6 +147,153 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       dirty: true,
     })),
 
+  // ---------- Sections (F10) ----------
+  addSection: (type) =>
+    set((s) => {
+      const ph = SECTION_TYPE_PLACEHOLDERS[type];
+      const newSection: CustomSection = {
+        id: genId(),
+        type,
+        title: type.charAt(0).toUpperCase() + type.slice(1),
+        items: [
+          {
+            title: ph.title,
+            org: ph.org,
+            period: "",
+            description: ph.description,
+          },
+        ],
+      };
+      return { sections: [...s.sections, newSection], dirty: true };
+    }),
+
+  removeSection: (sectionId) =>
+    set((s) => ({
+      sections: s.sections.filter((sec) => sec.id !== sectionId),
+      dirty: true,
+    })),
+
+  moveSection: (sectionId, direction) =>
+    set((s) => {
+      const idx = s.sections.findIndex((sec) => sec.id === sectionId);
+      if (idx === -1) return s;
+      const newIdx = direction === "up" ? idx - 1 : idx + 1;
+      if (newIdx < 0 || newIdx >= s.sections.length) return s;
+      const sections = [...s.sections];
+      [sections[idx], sections[newIdx]] = [sections[newIdx], sections[idx]];
+      return { sections, dirty: true };
+    }),
+
+  updateSectionTitle: (sectionId, title) =>
+    set((s) => ({
+      sections: s.sections.map((sec) =>
+        sec.id === sectionId ? { ...sec, title } : sec
+      ),
+      dirty: true,
+    })),
+
+  addSectionItem: (sectionId) =>
+    set((s) => ({
+      sections: s.sections.map((sec) =>
+        sec.id === sectionId
+          ? {
+              ...sec,
+              items: [
+                ...sec.items,
+                { title: "New entry", org: "", period: "", description: "" },
+              ],
+            }
+          : sec
+      ),
+      dirty: true,
+    })),
+
+  removeSectionItem: (sectionId, itemIndex) =>
+    set((s) => ({
+      sections: s.sections.map((sec) =>
+        sec.id === sectionId
+          ? { ...sec, items: sec.items.filter((_, i) => i !== itemIndex) }
+          : sec
+      ),
+      dirty: true,
+    })),
+
+  updateSectionItem: (sectionId, itemIndex, patch) =>
+    set((s) => ({
+      sections: s.sections.map((sec) =>
+        sec.id === sectionId
+          ? {
+              ...sec,
+              items: sec.items.map((item, i) =>
+                i === itemIndex ? { ...item, ...patch } : item
+              ),
+            }
+          : sec
+      ),
+      dirty: true,
+    })),
+
+  // ---------- Import (F8) ----------
+  importFromText: async (text) => {
+    set({ saving: true });
+    try {
+      const res = await fetch("/api/atlas/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (data.heroHeadline || data.about || data.projects?.length) {
+        const s = get();
+        set({
+          heroHeadline: data.heroHeadline || s.heroHeadline,
+          heroSubhead: data.heroSubhead || s.heroSubhead,
+          about: data.about || s.about,
+          projects: data.projects || s.projects,
+          skills: data.skills || s.skills,
+          cta: data.cta || s.cta,
+          dirty: true,
+          saving: false,
+        });
+        return true;
+      }
+      set({ saving: false });
+      return false;
+    } catch (err) {
+      console.error("[importFromText]", err);
+      set({ saving: false });
+      return false;
+    }
+  },
+
+  // ---------- Publish (F12) ----------
+  publish: async () => {
+    const s = get();
+    if (!s.id) {
+      // Must save first
+      const newId = await get().createPortfolio();
+      if (!newId) return null;
+    }
+    set({ publishing: true });
+    try {
+      const currentId = get().id;
+      const res = await fetch("/api/atlas/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: currentId }),
+      });
+      const data = await res.json();
+      set({ publishing: false, publishedSlug: data.slug, dirty: false });
+      await get().loadSavedPortfolios();
+      return { url: data.url, alreadyPublished: data.alreadyPublished };
+    } catch (err) {
+      console.error("[publish]", err);
+      set({ publishing: false });
+      return null;
+    }
+  },
+
+  // ---------- Persistence ----------
   createPortfolio: async () => {
     const s = get();
     set({ saving: true });
@@ -135,12 +308,14 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           about: s.about,
           projects: s.projects,
           skills: s.skills,
+          sections: s.sections,
           cta: s.cta,
           template: s.template,
           theme: s.theme,
           dark: s.dark,
           radius: s.radius,
           fontSize: s.fontSize,
+          publishedSlug: s.publishedSlug,
         }),
       });
       const data = await res.json();
@@ -149,8 +324,6 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           id: data.portfolio.id,
           saving: false,
           dirty: false,
-          createdAt: data.portfolio.createdAt,
-          updatedAt: data.portfolio.updatedAt,
         } as any);
         await get().loadSavedPortfolios();
         return data.portfolio.id as string;
@@ -182,20 +355,18 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           about: s.about,
           projects: s.projects,
           skills: s.skills,
+          sections: s.sections,
           cta: s.cta,
           template: s.template,
           theme: s.theme,
           dark: s.dark,
           radius: s.radius,
           fontSize: s.fontSize,
+          publishedSlug: s.publishedSlug,
         }),
       });
       const data = await res.json();
-      set({
-        saving: false,
-        dirty: false,
-        updatedAt: data.portfolio?.updatedAt,
-      } as any);
+      set({ saving: false, dirty: false });
       await get().loadSavedPortfolios();
       return true;
     } catch (err) {
@@ -229,12 +400,14 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           about: p.about,
           projects: p.projects,
           skills: p.skills,
+          sections: p.sections,
           cta: p.cta,
           template: p.template,
           theme: p.theme,
           dark: p.dark,
           radius: p.radius,
           fontSize: p.fontSize,
+          publishedSlug: p.publishedSlug,
         });
         return true;
       }

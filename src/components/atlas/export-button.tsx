@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { usePortfolioStore } from "@/store/portfolio-store";
-import { THEMES, type PortfolioProject } from "@/lib/atlas/types";
+import { THEMES, type PortfolioProject, type CustomSection } from "@/lib/atlas/types";
 import { useToast } from "@/hooks/use-toast";
 
 function escapeHtml(s: string): string {
@@ -126,6 +126,17 @@ function generateHtml(): string {
   ${s.projects.length ? `<section><div class="section-label">Selected work</div>${projectsSection}</section>` : ""}
 
   ${s.skills.length ? `<section><div class="section-label">Skills</div><div class="skills">${skillsHtml}</div></section>` : ""}
+
+  ${s.sections.map((sec: CustomSection) => {
+    const itemsHtml = sec.items.map((item) => `
+      <div style="padding:12px 0;border-bottom:${border} 1px solid;">
+        <div style="font-family:${titleFont};font-size:1.0625rem;margin:0 0 2px 0;">${escapeHtml(item.title)}</div>
+        <div style="font-family:${mono};font-size:0.75rem;color:${theme.primary};text-transform:uppercase;letter-spacing:0.12em;">${escapeHtml(item.org)}${item.period ? ` · ${escapeHtml(item.period)}` : ""}</div>
+        ${item.description ? `<p style="font-family:${bodyFont};font-size:0.875rem;color:${muted};line-height:1.6;margin:6px 0 0 0;">${escapeHtml(item.description)}</p>` : ""}
+      </div>
+    `).join("");
+    return `<section><div class="section-label">${escapeHtml(sec.title)}</div>${itemsHtml}</section>`;
+  }).join("")}
 
   ${s.cta ? `<a href="#" class="cta">${escapeHtml(s.cta)}</a>` : ""}
 

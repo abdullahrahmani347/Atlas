@@ -5,6 +5,46 @@ export interface PortfolioProject {
   thumbnail?: string; // data URI or null
 }
 
+export interface CustomSection {
+  id: string;
+  type: SectionType;
+  title: string;
+  items: SectionItem[];
+}
+
+export type SectionType =
+  | "experience"
+  | "education"
+  | "awards"
+  | "speaking"
+  | "press"
+  | "custom";
+
+export interface SectionItem {
+  title: string;
+  org: string;
+  period: string;
+  description: string;
+}
+
+export const SECTION_TYPE_LABELS: Record<SectionType, string> = {
+  experience: "Experience",
+  education: "Education",
+  awards: "Awards",
+  speaking: "Speaking",
+  press: "Press",
+  custom: "Custom",
+};
+
+export const SECTION_TYPE_PLACEHOLDERS: Record<SectionType, { title: string; org: string; description: string }> = {
+  experience: { title: "Senior Product Designer", org: "Acme Corp", description: "Led the design system overhaul." },
+  education: { title: "BFA, Graphic Design", org: "RISD", description: "Graduated with honors." },
+  awards: { title: "Best Portfolio 2025", org: "Awwwards", description: "Site of the Day, March 2025." },
+  speaking: { title: "Designing for AI", org: "Config 2025", description: "30-minute talk on AI-native UX patterns." },
+  press: { title: "Featured in Fast Company", org: "Fast Company", description: "Profile on AI-first design tools." },
+  custom: { title: "Section title", org: "Organization", description: "Description goes here." },
+};
+
 export type TemplateId = "editorial" | "grid" | "minimal" | "brutalist";
 
 export type ThemeId = "vermillion" | "ink" | "indigo" | "teal" | "rose";
@@ -39,11 +79,13 @@ export interface Portfolio {
   projects: PortfolioProject[];
   skills: string[];
   cta: string;
+  sections: CustomSection[];
   template: TemplateId;
   theme: ThemeId;
   dark: boolean;
   radius: number;
   fontSize: number;
+  publishedSlug: string | null;
   createdAt: string;
   updatedAt: string;
 }

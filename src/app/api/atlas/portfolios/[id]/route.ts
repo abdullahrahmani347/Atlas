@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import type { PortfolioProject } from "@/lib/atlas/types";
+import type { PortfolioProject, CustomSection } from "@/lib/atlas/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +20,7 @@ export async function GET(
         ...portfolio,
         projects: JSON.parse(portfolio.projects) as PortfolioProject[],
         skills: JSON.parse(portfolio.skills) as string[],
+        sections: JSON.parse(portfolio.sections) as CustomSection[],
       },
     });
   } catch (err) {
@@ -48,16 +49,16 @@ export async function PATCH(
         heroHeadline: body.heroHeadline ?? existing.heroHeadline,
         heroSubhead: body.heroSubhead ?? existing.heroSubhead,
         about: body.about ?? existing.about,
-        projects: body.projects
-          ? JSON.stringify(body.projects)
-          : existing.projects,
-        skills: body.skills ? JSON.stringify(body.skills) : existing.skills,
+        projects: body.projects !== undefined ? JSON.stringify(body.projects) : existing.projects,
+        skills: body.skills !== undefined ? JSON.stringify(body.skills) : existing.skills,
+        sections: body.sections !== undefined ? JSON.stringify(body.sections) : existing.sections,
         cta: body.cta ?? existing.cta,
         template: body.template ?? existing.template,
         theme: body.theme ?? existing.theme,
         dark: body.dark ?? existing.dark,
         radius: body.radius ?? existing.radius,
         fontSize: body.fontSize ?? existing.fontSize,
+        publishedSlug: body.publishedSlug !== undefined ? body.publishedSlug : existing.publishedSlug,
       },
     });
 
@@ -66,6 +67,7 @@ export async function PATCH(
         ...updated,
         projects: JSON.parse(updated.projects),
         skills: JSON.parse(updated.skills),
+        sections: JSON.parse(updated.sections),
       },
     });
   } catch (err) {

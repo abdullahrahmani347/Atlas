@@ -18,6 +18,8 @@ import {
   Plus,
   X,
   Sparkles,
+  Wand2,
+  FileText,
 } from "lucide-react";
 import { parsePortfolio } from "@/lib/atlas/parse-portfolio";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +28,9 @@ import Magnetic from "./magnetic";
 import EditableText from "./editable-text";
 import ProjectThumbnail from "./project-thumbnail";
 import ExportButton from "./export-button";
+import PublishButton from "./publish-button";
+import GuidedOnboarding from "./guided-onboarding";
+import SectionManager from "./section-manager";
 import { usePortfolioStore } from "@/store/portfolio-store";
 import { THEMES, TEMPLATES, type TemplateId, type ThemeId } from "@/lib/atlas/types";
 
@@ -52,6 +57,7 @@ export default function LiveDemo() {
   const [loading, setLoading] = useState(false);
   const [generatingPreview, setGeneratingPreview] = useState(false);
   const [newSkill, setNewSkill] = useState("");
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -195,8 +201,26 @@ export default function LiveDemo() {
               <p className="mt-5 text-lead text-foreground/65 max-w-xl">
                 Type what you do. Atlas drafts your portfolio. Then edit anything inline —
                 hover any line for AI rewrite controls. Switch templates. Generate thumbnails.
-                Export as HTML. This is the real product.
+                Add sections. Export as HTML. Publish to a live URL. This is the real product.
               </p>
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setShowOnboarding(true)}
+                  data-cursor="start"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-xs text-accent hover:bg-accent/20 transition-colors"
+                >
+                  <Wand2 className="w-3 h-3" />
+                  Guided start (3 questions)
+                </button>
+                <button
+                  onClick={() => setShowOnboarding(true)}
+                  data-cursor="import"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-xs text-foreground/60 hover:text-foreground hover:border-foreground/30 transition-colors"
+                >
+                  <FileText className="w-3 h-3" />
+                  Paste LinkedIn / resume
+                </button>
+              </div>
             </Reveal>
           </div>
         </div>
@@ -380,6 +404,7 @@ export default function LiveDemo() {
                     {saving ? "Saving" : dirty ? "Save" : "Saved"}
                   </Button>
                   <ExportButton />
+                  <PublishButton />
                   <Button
                     size="sm"
                     variant="outline"
@@ -658,6 +683,18 @@ export default function LiveDemo() {
                   </div>
                 </div>
 
+                {/* Custom sections (F10) */}
+                <SectionManager
+                  dark={dark}
+                  previewFg={previewFg}
+                  previewMuted={previewMuted}
+                  previewBorder={previewBorder}
+                  theme={theme}
+                  radius={radius}
+                  titleFont={titleFont}
+                  bodyFont={bodyFont}
+                />
+
                 {/* CTA — editable */}
                 <EditableText
                   as="div"
@@ -678,6 +715,19 @@ export default function LiveDemo() {
           </Reveal>
         </div>
       </div>
+
+      {/* Guided onboarding modal (F7) */}
+      <AnimatePresence>
+        {showOnboarding && (
+          <GuidedOnboarding
+            onComplete={(prompt) => {
+              setShowOnboarding(false);
+              send(prompt);
+            }}
+            onClose={() => setShowOnboarding(false)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }
