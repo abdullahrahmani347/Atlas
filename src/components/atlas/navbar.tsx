@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Magnetic from "./magnetic";
+import PortfolioDropdown from "./portfolio-dropdown";
 
 const NAV_LINKS = [
   { label: "Capabilities", href: "#capabilities", n: "01" },
@@ -70,7 +71,8 @@ export default function Navbar() {
           </div>
 
           {/* Desktop CTA — minimal, magnetic */}
-          <div className="hidden md:block">
+          <div className="hidden md:flex items-center gap-2">
+            <PortfolioDropdown />
             <Magnetic strength={0.4}>
               <a
                 href="#demo"

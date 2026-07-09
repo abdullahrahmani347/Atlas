@@ -1,9 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -27,6 +24,27 @@ model Post {
   content   String?
   published Boolean  @default(false)
   authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Portfolio {
+  id        String   @id @default(cuid())
+  title     String   @default("Untitled portfolio")
+  // Structured content stored as JSON strings (SQLite doesn't support arrays natively)
+  heroHeadline String @default("")
+  heroSubhead  String @default("")
+  about        String @default("")
+  projects     String @default("[]") // JSON: [{ name, role, outcome, thumbnail? }]
+  skills       String @default("[]") // JSON: string[]
+  cta          String @default("")
+  // Presentation
+  template String @default("editorial") // editorial | grid | minimal | brutalist
+  theme    String @default("vermillion") // vermillion | ink | indigo | teal | rose
+  dark     Boolean @default(true)
+  radius   Int    @default(8)
+  fontSize Int    @default(16)
+  // Meta
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
