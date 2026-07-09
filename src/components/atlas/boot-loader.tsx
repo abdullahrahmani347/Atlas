@@ -12,17 +12,24 @@ declare global {
 const LETTERS = "ATLAS".split("");
 
 export default function BootLoader() {
-  const [show, setShow] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return !window.__atlasBooted;
-  });
+  const [show, setShow] = useState(true);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (!show) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+    // If already booted (HMR), don't show
+    if (window.__atlasBooted) {
+      setShow(false);
+      return;
+    }
     window.__atlasBooted = true;
     const t = setTimeout(() => setShow(false), 1400);
     return () => clearTimeout(t);
-  }, [show]);
+  }, []);
+
+  // Don't render until mounted (prevents hydration mismatch)
+  if (!mounted) return null;
 
   return (
     <AnimatePresence>

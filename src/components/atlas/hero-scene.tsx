@@ -1,282 +1,224 @@
 "use client";
 
-import { useRef, useMemo, Suspense } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import {
-  Float,
-  Environment,
-  Stars,
-  Sparkles,
-  OrbitControls,
-  MeshDistortMaterial,
-  Trail,
-} from "@react-three/drei";
-import * as THREE from "three";
+import { motion } from "framer-motion";
 
-/* ----------------------------- Core 3D pieces ----------------------------- */
-
-function FloatingIsland() {
-  const groupRef = useRef<THREE.Group>(null);
-
-  useFrame(({ clock }) => {
-    if (!groupRef.current) return;
-    const t = clock.getElapsedTime();
-    groupRef.current.position.y = Math.sin(t * 0.5) * 0.12;
-    groupRef.current.rotation.y = t * 0.06;
-  });
-
-  return (
-    <group ref={groupRef}>
-      {/* Island base — distorted sphere */}
-      <mesh castShadow receiveShadow position={[0, -0.4, 0]} scale={1.4}>
-        <icosahedronGeometry args={[1, 6]} />
-        <MeshDistortMaterial
-          color="#1A1924"
-          emissive="#FF5C39"
-          emissiveIntensity={0.18}
-          roughness={0.35}
-          metalness={0.7}
-          distort={0.28}
-          speed={1.2}
-        />
-      </mesh>
-
-      {/* Inner glow core */}
-      <mesh position={[0, -0.4, 0]} scale={0.82}>
-        <sphereGeometry args={[1, 32, 32]} />
-        <meshBasicMaterial color="#FF5C39" transparent opacity={0.14} />
-      </mesh>
-
-      {/* Top crystal */}
-      <mesh position={[0, 0.55, 0]} rotation={[0.2, 0.5, 0]} scale={0.5}>
-        <octahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial
-          color="#F2EFE6"
-          emissive="#FF5C39"
-          emissiveIntensity={0.35}
-          metalness={0.85}
-          roughness={0.15}
-          flatShading
-        />
-      </mesh>
-
-      {/* Glow ring */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-        <torusGeometry args={[1.7, 0.02, 16, 100]} />
-        <meshBasicMaterial color="#FF5C39" transparent opacity={0.55} />
-      </mesh>
-    </group>
-  );
-}
-
-interface OrbitCardProps {
-  radius: number;
-  speed: number;
-  offset: number;
-  tilt: number;
-  label: string;
-}
-
-function OrbitCard({ radius, speed, offset, tilt, label }: OrbitCardProps) {
-  const ref = useRef<THREE.Group>(null);
-
-  useFrame(({ clock }) => {
-    if (!ref.current) return;
-    const t = clock.getElapsedTime() * speed + offset;
-    const x = Math.cos(t) * radius;
-    const z = Math.sin(t) * radius;
-    const y = Math.sin(t * 0.6) * 0.4 + tilt;
-    ref.current.position.set(x, y, z);
-    ref.current.rotation.y = -t + Math.PI / 2;
-    ref.current.rotation.z = Math.sin(t * 0.4) * 0.1;
-  });
-
-  return (
-    <group ref={ref}>
-      <Float speed={3} rotationIntensity={0.4} floatIntensity={0.4}>
-        {/* Card body */}
-        <mesh castShadow>
-          <boxGeometry args={[0.95, 0.6, 0.04]} />
-          <meshStandardMaterial
-            color="#08070C"
-            emissive="#FF5C39"
-            emissiveIntensity={0.12}
-            metalness={0.6}
-            roughness={0.4}
-          />
-        </mesh>
-        {/* Card front panel */}
-        <mesh position={[0, 0, 0.025]}>
-          <planeGeometry args={[0.85, 0.5]} />
-          <meshBasicMaterial color="#FF5C39" transparent opacity={0.10} />
-        </mesh>
-        {/* Glow strip */}
-        <mesh position={[0, 0.18, 0.026]}>
-          <planeGeometry args={[0.65, 0.035]} />
-          <meshBasicMaterial color="#F2EFE6" />
-        </mesh>
-        {/* Mini content blocks */}
-        <mesh position={[-0.25, 0.05, 0.026]}>
-          <planeGeometry args={[0.3, 0.025]} />
-          <meshBasicMaterial color="#F2EFE6" transparent opacity={0.7} />
-        </mesh>
-        <mesh position={[-0.25, -0.04, 0.026]}>
-          <planeGeometry args={[0.45, 0.02]} />
-          <meshBasicMaterial color="#F2EFE6" transparent opacity={0.35} />
-        </mesh>
-        <mesh position={[-0.27, -0.13, 0.026]}>
-          <planeGeometry args={[0.4, 0.018]} />
-          <meshBasicMaterial color="#F2EFE6" transparent opacity={0.22} />
-        </mesh>
-      </Float>
-      <Trail
-        width={1.0}
-        length={5}
-        color="#FF5C39"
-        attenuation={(t) => t * t}
-      >
-        <mesh position={[0, 0, 0]}>
-          <sphereGeometry args={[0.025, 8, 8]} />
-          <meshBasicMaterial color="#FF5C39" />
-        </mesh>
-      </Trail>
-      <LabelSprite text={label} position={[0, -0.45, 0]} />
-    </group>
-  );
-}
-
-function LabelSprite({
-  text,
-  position,
-}: {
-  text: string;
-  position: [number, number, number];
-}) {
-  const texture = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 64;
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "rgba(0,0,0,0)";
-    ctx.fillRect(0, 0, 256, 64);
-    ctx.font = "500 22px 'JetBrains Mono', monospace";
-    ctx.fillStyle = "#F2EFE6";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "#FF5C39";
-    ctx.shadowBlur = 8;
-    ctx.fillText(text.toUpperCase(), 128, 32);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.anisotropy = 4;
-    return tex;
-  }, [text]);
-
-  return (
-    <sprite position={position} scale={[0.6, 0.15, 1]}>
-      <spriteMaterial map={texture} transparent depthWrite={false} />
-    </sprite>
-  );
-}
-
-function OrbitRings() {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!ref.current) return;
-    ref.current.rotation.z = clock.getElapsedTime() * 0.04;
-  });
-  return (
-    <group ref={ref} rotation={[Math.PI / 2.4, 0, 0]}>
-      <mesh>
-        <torusGeometry args={[2.2, 0.006, 16, 120]} />
-        <meshBasicMaterial color="#F2EFE6" transparent opacity={0.25} />
-      </mesh>
-      <mesh>
-        <torusGeometry args={[2.7, 0.004, 16, 120]} />
-        <meshBasicMaterial color="#FF5C39" transparent opacity={0.35} />
-      </mesh>
-      <mesh>
-        <torusGeometry args={[3.2, 0.003, 16, 120]} />
-        <meshBasicMaterial color="#F2EFE6" transparent opacity={0.15} />
-      </mesh>
-    </group>
-  );
-}
-
-function MouseLight() {
-  const ref = useRef<THREE.PointLight>(null);
-  const { pointer } = useThree();
-  useFrame(() => {
-    if (!ref.current) return;
-    ref.current.position.x = pointer.x * 6;
-    ref.current.position.y = pointer.y * 4 + 1;
-  });
-  return (
-    <pointLight
-      ref={ref}
-      color="#FF5C39"
-      intensity={2.5}
-      distance={12}
-      decay={2}
-      position={[0, 1, 3]}
-    />
-  );
-}
-
-function ParticleField() {
-  return (
-    <>
-      <Sparkles count={100} scale={12} size={1.5} speed={0.3} opacity={0.6} color="#F2EFE6" />
-      <Sparkles count={40} scale={8} size={2.5} speed={0.2} opacity={0.4} color="#FF5C39" />
-    </>
-  );
-}
-
-function SceneContents() {
-  const cards: OrbitCardProps[] = [
-    { radius: 2.2, speed: 0.5, offset: 0, tilt: 0.1, label: "designer" },
-    { radius: 2.2, speed: 0.5, offset: (Math.PI * 2) / 3, tilt: -0.3, label: "engineer" },
-    { radius: 2.2, speed: 0.5, offset: (Math.PI * 4) / 3, tilt: 0.2, label: "founder" },
-    { radius: 3.0, speed: -0.32, offset: 0.4, tilt: 0.4, label: "writer" },
-    { radius: 3.0, speed: -0.32, offset: 0.4 + Math.PI, tilt: -0.5, label: "artist" },
-  ];
-
-  return (
-    <>
-      <ambientLight intensity={0.18} />
-      <directionalLight position={[5, 8, 5]} intensity={0.9} color="#F2EFE6" castShadow />
-      <pointLight position={[-5, -3, -5]} intensity={1.0} color="#FF5C39" />
-      <MouseLight />
-      <Suspense fallback={null}>
-        <FloatingIsland />
-        <OrbitRings />
-        {cards.map((c, i) => (
-          <OrbitCard key={i} {...c} />
-        ))}
-        <ParticleField />
-        <Stars radius={50} depth={50} count={1200} factor={3} saturation={0} fade speed={0.4} />
-        <Environment preset="night" />
-      </Suspense>
-    </>
-  );
-}
-
+/**
+ * CSS-based hero visual — replaces the WebGL Three.js scene.
+ * Same aesthetic (floating island + orbiting cards) but uses CSS transforms
+ * and Framer Motion instead of WebGL. Zero GPU memory overhead.
+ */
 export default function HeroScene() {
   return (
-    <Canvas
-      camera={{ position: [0, 1, 7], fov: 45 }}
-      dpr={[1, 2]}
-      gl={{ antialias: true, alpha: true }}
-      style={{ background: "transparent" }}
+    <div className="relative w-full h-full flex items-center justify-center">
+      {/* Background glow */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-accent/[0.12] blur-[100px] animate-pulse" />
+      </div>
+
+      {/* Orbit rings — CSS */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div
+          className="w-[280px] h-[280px] sm:w-[360px] sm:h-[360px] rounded-full border border-foreground/10 animate-spin-slow"
+          style={{ animationDuration: "30s" }}
+        />
+        <div
+          className="absolute w-[380px] h-[380px] sm:w-[480px] sm:h-[480px] rounded-full border border-accent/15 animate-spin-slow"
+          style={{ animationDuration: "45s", animationDirection: "reverse" }}
+        />
+        <div
+          className="absolute w-[480px] h-[480px] sm:w-[580px] sm:h-[580px] rounded-full border border-foreground/5 animate-spin-slow"
+          style={{ animationDuration: "60s" }}
+        />
+      </div>
+
+      {/* Central island — CSS sphere with glow */}
+      <motion.div
+        animate={{ y: [0, -12, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        className="relative z-10"
+      >
+        {/* Glow halo */}
+        <div className="absolute inset-0 rounded-full bg-accent/30 blur-2xl scale-150" />
+
+        {/* Core sphere */}
+        <div
+          className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle at 35% 35%, #2A1F2E 0%, #1A1924 40%, #08070C 100%)",
+            boxShadow:
+              "inset -10px -10px 30px rgba(0,0,0,0.5), inset 10px 10px 30px rgba(255,92,57,0.15), 0 0 60px rgba(255,92,57,0.2)",
+          }}
+        >
+          {/* Inner glow */}
+          <div
+            className="absolute inset-4 rounded-full"
+            style={{
+              background: "radial-gradient(circle, rgba(255,92,57,0.2) 0%, transparent 70%)",
+            }}
+          />
+
+          {/* Top crystal */}
+          <motion.div
+            animate={{ rotate: [0, 360] }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            className="absolute -top-8 left-1/2 -translate-x-1/2"
+          >
+            <div
+              className="w-10 h-10 sm:w-12 sm:h-12 rotate-45"
+              style={{
+                background: "linear-gradient(135deg, #F2EFE6 0%, #FF5C39 100%)",
+                boxShadow: "0 0 30px rgba(255,92,57,0.5)",
+                clipPath: "polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)",
+              }}
+            />
+          </motion.div>
+        </div>
+
+        {/* Glow ring around island */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-44 h-44 sm:w-56 sm:h-56 rounded-full border-2 border-accent/40"
+          style={{ boxShadow: "0 0 20px rgba(255,92,57,0.3)" }}
+        />
+      </motion.div>
+
+      {/* Orbiting cards — CSS positioned with Framer Motion */}
+      {ORBIT_CARDS.map((card, i) => (
+        <OrbitCard key={i} {...card} index={i} />
+      ))}
+
+      {/* Floating particles — CSS */}
+      {PARTICLES.map((p, i) => (
+        <motion.div
+          key={i}
+          className="absolute rounded-full"
+          style={{
+            width: p.size,
+            height: p.size,
+            background: p.color,
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            boxShadow: `0 0 ${p.size * 2}px ${p.color}`,
+          }}
+          animate={{
+            y: [0, -20, 0],
+            opacity: [0, p.opacity, 0],
+          }}
+          transition={{
+            duration: p.duration,
+            repeat: Infinity,
+            delay: p.delay,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+const ORBIT_CARDS = [
+  { label: "designer", color: "#FF5C39", angle: 0, radius: 160 },
+  { label: "engineer", color: "#F2EFE6", angle: 120, radius: 160 },
+  { label: "founder", color: "#FF5C39", angle: 240, radius: 160 },
+];
+
+const PARTICLES = [
+  { x: 15, y: 30, size: 3, color: "#FF5C39", opacity: 0.6, duration: 4, delay: 0 },
+  { x: 80, y: 20, size: 2, color: "#F2EFE6", opacity: 0.5, duration: 5, delay: 0.5 },
+  { x: 25, y: 75, size: 2.5, color: "#F2EFE6", opacity: 0.4, duration: 4.5, delay: 1 },
+  { x: 70, y: 80, size: 3, color: "#FF5C39", opacity: 0.5, duration: 5.5, delay: 1.5 },
+  { x: 50, y: 15, size: 2, color: "#F2EFE6", opacity: 0.3, duration: 4, delay: 2 },
+  { x: 90, y: 50, size: 2.5, color: "#FF5C39", opacity: 0.4, duration: 5, delay: 2.5 },
+  { x: 10, y: 55, size: 2, color: "#F2EFE6", opacity: 0.35, duration: 4.5, delay: 3 },
+];
+
+function OrbitCard({
+  label,
+  color,
+  angle,
+  radius,
+  index,
+}: {
+  label: string;
+  color: string;
+  angle: number;
+  radius: number;
+  index: number;
+}) {
+  return (
+    <motion.div
+      className="absolute z-20"
+      style={{
+        left: "50%",
+        top: "50%",
+      }}
+      animate={{
+        rotate: 360,
+      }}
+      transition={{
+        duration: 25,
+        repeat: Infinity,
+        ease: "linear",
+        delay: index * 0.5,
+      }}
     >
-      <SceneContents />
-      <OrbitControls
-        enablePan={false}
-        enableZoom={false}
-        autoRotate
-        autoRotateSpeed={0.35}
-        minPolarAngle={Math.PI / 3}
-        maxPolarAngle={Math.PI / 1.8}
-      />
-    </Canvas>
+      <div
+        style={{
+          transform: `rotate(${angle}deg) translateX(${radius}px) rotate(-${angle}deg)`,
+        }}
+        className="relative"
+      >
+        <motion.div
+          animate={{
+            y: [0, -6, 0],
+            rotate: [0, 3, 0],
+          }}
+          transition={{
+            duration: 3,
+            repeat: Infinity,
+            delay: index * 0.3,
+            ease: "easeInOut",
+          }}
+          className="relative"
+        >
+          {/* Card body */}
+          <div
+            className="w-24 h-16 sm:w-28 sm:h-18 rounded-lg p-2 flex flex-col justify-between"
+            style={{
+              background: "rgba(8, 7, 12, 0.9)",
+              border: `1px solid ${color}33`,
+              boxShadow: `0 0 20px ${color}22, 0 4px 12px rgba(0,0,0,0.5)`,
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            {/* Top glow strip */}
+            <div
+              className="h-1 rounded-full w-3/4"
+              style={{ background: color, boxShadow: `0 0 8px ${color}` }}
+            />
+            {/* Content lines */}
+            <div className="space-y-1">
+              <div className="h-0.5 rounded-full bg-foreground/40 w-full" />
+              <div className="h-0.5 rounded-full bg-foreground/25 w-2/3" />
+              <div className="h-0.5 rounded-full bg-foreground/15 w-1/2" />
+            </div>
+          </div>
+
+          {/* Label */}
+          <div
+            className="absolute -bottom-5 left-1/2 -translate-x-1/2 label-mono whitespace-nowrap"
+            style={{ color, fontSize: "8px" }}
+          >
+            {label}
+          </div>
+
+          {/* Glow trail */}
+          <div
+            className="absolute inset-0 rounded-lg blur-md -z-10"
+            style={{ background: `${color}11` }}
+          />
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }

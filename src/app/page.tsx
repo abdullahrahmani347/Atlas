@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Navbar from "@/components/atlas/navbar";
 import Hero from "@/components/atlas/hero";
 import Capabilities from "@/components/atlas/features";

@@ -1,18 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import Magnetic from "./magnetic";
-
-const HeroScene = dynamic(() => import("./hero-scene"), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center">
-      <div className="w-12 h-12 rounded-full border border-foreground/20 border-t-accent animate-spin" />
-    </div>
-  ),
-});
+import HeroScene from "./hero-scene";
 
 export default function Hero() {
   return (
@@ -103,7 +94,7 @@ export default function Hero() {
             <span className="label-mono">fig. 01 — the atlas core, rendering live</span>
             <span className="label-mono flex items-center gap-2">
               <span className="w-1 h-1 rounded-full bg-accent animate-pulse" />
-              drag to rotate
+              auto-orbit enabled
             </span>
           </div>
         </motion.div>
