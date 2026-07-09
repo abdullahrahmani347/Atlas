@@ -11,6 +11,7 @@ type Step = "role" | "project" | "goal" | "import";
 interface OnboardingProps {
   onComplete: (prompt: string) => void;
   onClose: () => void;
+  initialStep?: Step;
 }
 
 const ROLE_PRESETS = [
@@ -33,8 +34,8 @@ const GOAL_PRESETS = [
   "Just want a better portfolio",
 ];
 
-export default function GuidedOnboarding({ onComplete, onClose }: OnboardingProps) {
-  const [step, setStep] = useState<Step>("role");
+export default function GuidedOnboarding({ onComplete, onClose, initialStep = "role" }: OnboardingProps) {
+  const [step, setStep] = useState<Step>(initialStep);
   const [role, setRole] = useState("");
   const [years, setYears] = useState("");
   const [project, setProject] = useState("");

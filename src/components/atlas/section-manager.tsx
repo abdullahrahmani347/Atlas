@@ -239,7 +239,7 @@ function SectionEditor({
       <div className="space-y-2 ml-5">
         {section.items.map((item, i) => (
           <div
-            key={i}
+            key={item.id || i}
             className="group/item relative pl-3 border-l"
             style={{ borderColor: `${theme.primary}40` }}
           >
@@ -261,23 +261,25 @@ function SectionEditor({
               className="font-serif text-sm"
               style={{ color: previewFg, fontFamily: titleFont }}
             />
-            <div className="flex items-center gap-2 text-[11px]" style={{ color: previewMuted, fontFamily: bodyFont }}>
+            <div className="flex items-center gap-2 text-[11px] flex-wrap" style={{ color: previewMuted, fontFamily: bodyFont }}>
               <EditableText
-                as="span"
+                as="div"
                 value={item.org}
                 onChange={(v) => onUpdateItem(i, { org: v })}
                 context="organization"
                 placeholder="Organization"
                 noAi
+                className="inline-block"
               />
               {item.period && <span>·</span>}
               <EditableText
-                as="span"
+                as="div"
                 value={item.period}
                 onChange={(v) => onUpdateItem(i, { period: v })}
                 context="time period"
                 placeholder="2023–2024"
                 noAi
+                className="inline-block"
               />
             </div>
             {item.description && (

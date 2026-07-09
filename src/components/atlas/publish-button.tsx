@@ -139,16 +139,17 @@ export default function PublishButton() {
                 >
                   Keep editing
                 </button>
-                <a
-                  href={`https://${published.url}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="view"
+                <button
+                  onClick={() => {
+                    handleCopy();
+                    setPublished(null);
+                  }}
+                  data-cursor="copy"
                   className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-foreground text-background text-sm font-medium hover:bg-accent transition-colors"
                 >
-                  View live
+                  Copy link
                   <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                </button>
               </div>
             </motion.div>
           </motion.div>

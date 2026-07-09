@@ -21,6 +21,7 @@ export type SectionType =
   | "custom";
 
 export interface SectionItem {
+  id: string;
   title: string;
   org: string;
   period: string;

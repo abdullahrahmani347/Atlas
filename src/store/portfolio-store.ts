@@ -99,12 +99,27 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   setField: (key, value) => set({ [key]: value, dirty: true } as any),
 
   setFromParsed: (data) =>
-    set({
-      ...EMPTY_STATE,
-      ...data,
-      dirty: false,
+    set((s) => ({
+      // Only reset content fields, preserve id/sections/publishedSlug/presentation unless explicitly provided
+      heroHeadline: data.heroHeadline !== undefined ? data.heroHeadline : "",
+      heroSubhead: data.heroSubhead !== undefined ? data.heroSubhead : "",
+      about: data.about !== undefined ? data.about : "",
+      projects: data.projects !== undefined ? data.projects : [],
+      skills: data.skills !== undefined ? data.skills : [],
+      cta: data.cta !== undefined ? data.cta : "",
+      // Preserve these unless explicitly overridden
+      id: data.id !== undefined ? data.id : s.id,
+      title: data.title !== undefined ? data.title : s.title,
+      sections: data.sections !== undefined ? data.sections : s.sections,
+      template: data.template !== undefined ? data.template : s.template,
+      theme: data.theme !== undefined ? data.theme : s.theme,
+      dark: data.dark !== undefined ? data.dark : s.dark,
+      radius: data.radius !== undefined ? data.radius : s.radius,
+      fontSize: data.fontSize !== undefined ? data.fontSize : s.fontSize,
+      publishedSlug: data.publishedSlug !== undefined ? data.publishedSlug : s.publishedSlug,
+      dirty: true,
       saving: false,
-    } as any),
+    })),
 
   updateProject: (index, patch) =>
     set((s) => {
@@ -157,6 +172,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         title: type.charAt(0).toUpperCase() + type.slice(1),
         items: [
           {
+            id: genId(),
             title: ph.title,
             org: ph.org,
             period: "",
@@ -200,7 +216,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
               ...sec,
               items: [
                 ...sec.items,
-                { title: "New entry", org: "", period: "", description: "" },
+                { id: genId(), title: "New entry", org: "", period: "", description: "" },
               ],
             }
           : sec
@@ -269,12 +285,15 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   // ---------- Publish (F12) ----------
   publish: async () => {
     const s = get();
+    set({ publishing: true });
     if (!s.id) {
       // Must save first
       const newId = await get().createPortfolio();
-      if (!newId) return null;
+      if (!newId) {
+        set({ publishing: false });
+        return null;
+      }
     }
-    set({ publishing: true });
     try {
       const currentId = get().id;
       const res = await fetch("/api/atlas/publish", {
@@ -283,6 +302,10 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         body: JSON.stringify({ id: currentId }),
       });
       const data = await res.json();
+      if (!res.ok) {
+        set({ publishing: false });
+        return null;
+      }
       set({ publishing: false, publishedSlug: data.slug, dirty: false });
       await get().loadSavedPortfolios();
       return { url: data.url, alreadyPublished: data.alreadyPublished };
@@ -392,7 +415,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       const data = await res.json();
       if (data.portfolio) {
         const p = data.portfolio;
-        get().setFromParsed({
+        set({
           id: p.id,
           title: p.title,
           heroHeadline: p.heroHeadline,
@@ -408,6 +431,8 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           radius: p.radius,
           fontSize: p.fontSize,
           publishedSlug: p.publishedSlug,
+          dirty: false,
+          saving: false,
         });
         return true;
       }

@@ -11,7 +11,7 @@ interface EditableTextProps {
   value: string;
   onChange: (value: string) => void;
   context?: string; // e.g. "hero headline" / "about" / "project name"
-  as?: "h1" | "h2" | "h3" | "p" | "span";
+  as?: "h1" | "h2" | "h3" | "p" | "span" | "div";
   className?: string;
   style?: React.CSSProperties;
   placeholder?: string;
@@ -45,8 +45,12 @@ export default function EditableText({
   const { toast } = useToast();
 
   useEffect(() => {
-    setDraft(value);
-  }, [value]);
+    // Only sync draft from external value changes when NOT actively editing
+    // (prevents overwriting user's in-progress edit when AI rewrite fires)
+    if (!editing) {
+      setDraft(value);
+    }
+  }, [value, editing]);
 
   useEffect(() => {
     if (editing && textareaRef.current) {

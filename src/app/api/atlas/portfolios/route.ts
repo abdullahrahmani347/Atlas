@@ -39,9 +39,10 @@ export async function POST(req: NextRequest) {
         cta: body.cta ?? "",
         template: body.template ?? "editorial",
         theme: body.theme ?? "vermillion",
-        dark: body.dark ?? true,
-        radius: body.radius ?? 8,
-        fontSize: body.fontSize ?? 16,
+        dark: body.dark !== undefined ? body.dark : true,
+        radius: body.radius !== undefined ? body.radius : 8,
+        fontSize: body.fontSize !== undefined ? body.fontSize : 16,
+        publishedSlug: body.publishedSlug ?? null,
       },
     });
 

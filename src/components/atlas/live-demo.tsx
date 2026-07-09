@@ -58,6 +58,7 @@ export default function LiveDemo() {
   const [generatingPreview, setGeneratingPreview] = useState(false);
   const [newSkill, setNewSkill] = useState("");
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState<"role" | "import">("role");
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -68,6 +69,7 @@ export default function LiveDemo() {
     projects,
     skills,
     cta,
+    sections,
     template,
     theme: themeId,
     dark,
@@ -102,7 +104,7 @@ export default function LiveDemo() {
       else if (heroHeadline || about || projects.length) createPortfolio();
     }, 2500);
     return () => clearTimeout(t);
-  }, [dirty, heroHeadline, about, projects, skills, cta, template, themeId, dark, radius, fontSize, id, savePortfolio, createPortfolio]);
+  }, [dirty, heroHeadline, heroSubhead, about, projects, skills, cta, sections, template, themeId, dark, radius, fontSize, id, savePortfolio, createPortfolio]);
 
   const send = useCallback(
     async (text: string) => {
@@ -123,19 +125,14 @@ export default function LiveDemo() {
         const reply: string = data.reply ?? "Sorry — I couldn't generate that. Try again.";
         setMessages((m) => [...m, { role: "assistant", content: reply }]);
         const parsed = parsePortfolio(reply);
+        // Only update content fields — preserve id, sections, template, theme, etc.
         setFromParsed({
-          id,
           heroHeadline: parsed.heroHeadline,
           heroSubhead: parsed.heroSubhead,
           about: parsed.about,
           projects: parsed.projects,
           skills: parsed.skills,
           cta: parsed.cta,
-          template,
-          theme: themeId,
-          dark,
-          radius,
-          fontSize,
         });
         toast({
           title: "Portfolio drafted",
@@ -154,7 +151,7 @@ export default function LiveDemo() {
         setGeneratingPreview(false);
       }
     },
-    [loading, messages, toast, id, template, themeId, dark, radius, fontSize, setFromParsed]
+    [loading, messages, toast, setFromParsed]
   );
 
   const handleSave = async () => {
@@ -205,7 +202,10 @@ export default function LiveDemo() {
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => setShowOnboarding(true)}
+                  onClick={() => {
+                    setOnboardingStep("role");
+                    setShowOnboarding(true);
+                  }}
                   data-cursor="start"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-xs text-accent hover:bg-accent/20 transition-colors"
                 >
@@ -213,7 +213,10 @@ export default function LiveDemo() {
                   Guided start (3 questions)
                 </button>
                 <button
-                  onClick={() => setShowOnboarding(true)}
+                  onClick={() => {
+                    setOnboardingStep("import");
+                    setShowOnboarding(true);
+                  }}
                   data-cursor="import"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-xs text-foreground/60 hover:text-foreground hover:border-foreground/30 transition-colors"
                 >
@@ -720,6 +723,7 @@ export default function LiveDemo() {
       <AnimatePresence>
         {showOnboarding && (
           <GuidedOnboarding
+            initialStep={onboardingStep}
             onComplete={(prompt) => {
               setShowOnboarding(false);
               send(prompt);
