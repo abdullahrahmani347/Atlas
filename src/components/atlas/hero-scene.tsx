@@ -21,8 +21,8 @@ function FloatingIsland() {
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
     const t = clock.getElapsedTime();
-    groupRef.current.position.y = Math.sin(t * 0.5) * 0.15;
-    groupRef.current.rotation.y = t * 0.08;
+    groupRef.current.position.y = Math.sin(t * 0.5) * 0.12;
+    groupRef.current.rotation.y = t * 0.06;
   });
 
   return (
@@ -31,39 +31,39 @@ function FloatingIsland() {
       <mesh castShadow receiveShadow position={[0, -0.4, 0]} scale={1.4}>
         <icosahedronGeometry args={[1, 6]} />
         <MeshDistortMaterial
-          color="#7C3AED"
-          emissive="#4C1D95"
-          emissiveIntensity={0.35}
-          roughness={0.25}
-          metalness={0.6}
-          distort={0.32}
-          speed={1.4}
+          color="#1A1924"
+          emissive="#FF5C39"
+          emissiveIntensity={0.18}
+          roughness={0.35}
+          metalness={0.7}
+          distort={0.28}
+          speed={1.2}
         />
       </mesh>
 
-      {/* Glowing core */}
-      <mesh position={[0, -0.4, 0]} scale={0.85}>
+      {/* Inner glow core */}
+      <mesh position={[0, -0.4, 0]} scale={0.82}>
         <sphereGeometry args={[1, 32, 32]} />
-        <meshBasicMaterial color="#22D3EE" transparent opacity={0.18} />
+        <meshBasicMaterial color="#FF5C39" transparent opacity={0.14} />
       </mesh>
 
       {/* Top crystal */}
       <mesh position={[0, 0.55, 0]} rotation={[0.2, 0.5, 0]} scale={0.5}>
         <octahedronGeometry args={[1, 0]} />
         <meshStandardMaterial
-          color="#06B6D4"
-          emissive="#06B6D4"
-          emissiveIntensity={0.6}
-          metalness={0.9}
-          roughness={0.1}
+          color="#F2EFE6"
+          emissive="#FF5C39"
+          emissiveIntensity={0.35}
+          metalness={0.85}
+          roughness={0.15}
           flatShading
         />
       </mesh>
 
-      {/* Inner glow ring */}
+      {/* Glow ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-        <torusGeometry args={[1.7, 0.025, 16, 100]} />
-        <meshBasicMaterial color="#EC4899" transparent opacity={0.6} />
+        <torusGeometry args={[1.7, 0.02, 16, 100]} />
+        <meshBasicMaterial color="#FF5C39" transparent opacity={0.55} />
       </mesh>
     </group>
   );
@@ -74,11 +74,10 @@ interface OrbitCardProps {
   speed: number;
   offset: number;
   tilt: number;
-  color: string;
   label: string;
 }
 
-function OrbitCard({ radius, speed, offset, tilt, color, label }: OrbitCardProps) {
+function OrbitCard({ radius, speed, offset, tilt, label }: OrbitCardProps) {
   const ref = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
@@ -99,62 +98,58 @@ function OrbitCard({ radius, speed, offset, tilt, color, label }: OrbitCardProps
         <mesh castShadow>
           <boxGeometry args={[0.95, 0.6, 0.04]} />
           <meshStandardMaterial
-            color="#0a0a1f"
-            emissive={color}
-            emissiveIntensity={0.25}
-            metalness={0.7}
-            roughness={0.3}
+            color="#08070C"
+            emissive="#FF5C39"
+            emissiveIntensity={0.12}
+            metalness={0.6}
+            roughness={0.4}
           />
         </mesh>
         {/* Card front panel */}
         <mesh position={[0, 0, 0.025]}>
           <planeGeometry args={[0.85, 0.5]} />
-          <meshBasicMaterial color={color} transparent opacity={0.18} />
+          <meshBasicMaterial color="#FF5C39" transparent opacity={0.10} />
         </mesh>
         {/* Glow strip */}
         <mesh position={[0, 0.18, 0.026]}>
-          <planeGeometry args={[0.65, 0.04]} />
-          <meshBasicMaterial color={color} />
+          <planeGeometry args={[0.65, 0.035]} />
+          <meshBasicMaterial color="#F2EFE6" />
         </mesh>
-        {/* Mini blocks representing content */}
+        {/* Mini content blocks */}
         <mesh position={[-0.25, 0.05, 0.026]}>
-          <planeGeometry args={[0.3, 0.03]} />
-          <meshBasicMaterial color={color} transparent opacity={0.7} />
+          <planeGeometry args={[0.3, 0.025]} />
+          <meshBasicMaterial color="#F2EFE6" transparent opacity={0.7} />
         </mesh>
         <mesh position={[-0.25, -0.04, 0.026]}>
-          <planeGeometry args={[0.45, 0.025]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.4} />
+          <planeGeometry args={[0.45, 0.02]} />
+          <meshBasicMaterial color="#F2EFE6" transparent opacity={0.35} />
         </mesh>
         <mesh position={[-0.27, -0.13, 0.026]}>
-          <planeGeometry args={[0.4, 0.02]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.25} />
+          <planeGeometry args={[0.4, 0.018]} />
+          <meshBasicMaterial color="#F2EFE6" transparent opacity={0.22} />
         </mesh>
       </Float>
-      {/* Trail */}
       <Trail
-        width={1.2}
-        length={6}
-        color={color}
+        width={1.0}
+        length={5}
+        color="#FF5C39"
         attenuation={(t) => t * t}
       >
         <mesh position={[0, 0, 0]}>
-          <sphereGeometry args={[0.03, 8, 8]} />
-          <meshBasicMaterial color={color} />
+          <sphereGeometry args={[0.025, 8, 8]} />
+          <meshBasicMaterial color="#FF5C39" />
         </mesh>
       </Trail>
-      {/* Label sprite */}
-      <LabelSprite text={label} color={color} position={[0, -0.45, 0]} />
+      <LabelSprite text={label} position={[0, -0.45, 0]} />
     </group>
   );
 }
 
 function LabelSprite({
   text,
-  color,
   position,
 }: {
   text: string;
-  color: string;
   position: [number, number, number];
 }) {
   const texture = useMemo(() => {
@@ -164,17 +159,17 @@ function LabelSprite({
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "rgba(0,0,0,0)";
     ctx.fillRect(0, 0, 256, 64);
-    ctx.font = "bold 28px Geist, system-ui, sans-serif";
-    ctx.fillStyle = color;
+    ctx.font = "500 22px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "#F2EFE6";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 12;
-    ctx.fillText(text, 128, 32);
+    ctx.shadowColor = "#FF5C39";
+    ctx.shadowBlur = 8;
+    ctx.fillText(text.toUpperCase(), 128, 32);
     const tex = new THREE.CanvasTexture(canvas);
     tex.anisotropy = 4;
     return tex;
-  }, [text, color]);
+  }, [text]);
 
   return (
     <sprite position={position} scale={[0.6, 0.15, 1]}>
@@ -187,21 +182,21 @@ function OrbitRings() {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    ref.current.rotation.z = clock.getElapsedTime() * 0.05;
+    ref.current.rotation.z = clock.getElapsedTime() * 0.04;
   });
   return (
     <group ref={ref} rotation={[Math.PI / 2.4, 0, 0]}>
       <mesh>
-        <torusGeometry args={[2.2, 0.008, 16, 120]} />
-        <meshBasicMaterial color="#7C3AED" transparent opacity={0.4} />
+        <torusGeometry args={[2.2, 0.006, 16, 120]} />
+        <meshBasicMaterial color="#F2EFE6" transparent opacity={0.25} />
       </mesh>
       <mesh>
-        <torusGeometry args={[2.7, 0.005, 16, 120]} />
-        <meshBasicMaterial color="#06B6D4" transparent opacity={0.3} />
+        <torusGeometry args={[2.7, 0.004, 16, 120]} />
+        <meshBasicMaterial color="#FF5C39" transparent opacity={0.35} />
       </mesh>
       <mesh>
-        <torusGeometry args={[3.2, 0.004, 16, 120]} />
-        <meshBasicMaterial color="#EC4899" transparent opacity={0.25} />
+        <torusGeometry args={[3.2, 0.003, 16, 120]} />
+        <meshBasicMaterial color="#F2EFE6" transparent opacity={0.15} />
       </mesh>
     </group>
   );
@@ -218,8 +213,8 @@ function MouseLight() {
   return (
     <pointLight
       ref={ref}
-      color="#06B6D4"
-      intensity={3}
+      color="#FF5C39"
+      intensity={2.5}
       distance={12}
       decay={2}
       position={[0, 1, 3]}
@@ -230,40 +225,26 @@ function MouseLight() {
 function ParticleField() {
   return (
     <>
-      <Sparkles
-        count={120}
-        scale={12}
-        size={2}
-        speed={0.3}
-        opacity={0.7}
-        color="#A78BFA"
-      />
-      <Sparkles
-        count={60}
-        scale={8}
-        size={3}
-        speed={0.2}
-        opacity={0.5}
-        color="#22D3EE"
-      />
+      <Sparkles count={100} scale={12} size={1.5} speed={0.3} opacity={0.6} color="#F2EFE6" />
+      <Sparkles count={40} scale={8} size={2.5} speed={0.2} opacity={0.4} color="#FF5C39" />
     </>
   );
 }
 
 function SceneContents() {
   const cards: OrbitCardProps[] = [
-    { radius: 2.2, speed: 0.5, offset: 0, tilt: 0.1, color: "#7C3AED", label: "Designer" },
-    { radius: 2.2, speed: 0.5, offset: (Math.PI * 2) / 3, tilt: -0.3, color: "#06B6D4", label: "Developer" },
-    { radius: 2.2, speed: 0.5, offset: (Math.PI * 4) / 3, tilt: 0.2, color: "#EC4899", label: "Founder" },
-    { radius: 3.0, speed: -0.32, offset: 0.4, tilt: 0.4, color: "#F59E0B", label: "Writer" },
-    { radius: 3.0, speed: -0.32, offset: 0.4 + Math.PI, tilt: -0.5, color: "#10B981", label: "Artist" },
+    { radius: 2.2, speed: 0.5, offset: 0, tilt: 0.1, label: "designer" },
+    { radius: 2.2, speed: 0.5, offset: (Math.PI * 2) / 3, tilt: -0.3, label: "engineer" },
+    { radius: 2.2, speed: 0.5, offset: (Math.PI * 4) / 3, tilt: 0.2, label: "founder" },
+    { radius: 3.0, speed: -0.32, offset: 0.4, tilt: 0.4, label: "writer" },
+    { radius: 3.0, speed: -0.32, offset: 0.4 + Math.PI, tilt: -0.5, label: "artist" },
   ];
 
   return (
     <>
-      <ambientLight intensity={0.25} />
-      <directionalLight position={[5, 8, 5]} intensity={1.2} color="#A78BFA" castShadow />
-      <pointLight position={[-5, -3, -5]} intensity={1.4} color="#EC4899" />
+      <ambientLight intensity={0.18} />
+      <directionalLight position={[5, 8, 5]} intensity={0.9} color="#F2EFE6" castShadow />
+      <pointLight position={[-5, -3, -5]} intensity={1.0} color="#FF5C39" />
       <MouseLight />
       <Suspense fallback={null}>
         <FloatingIsland />
@@ -272,15 +253,7 @@ function SceneContents() {
           <OrbitCard key={i} {...c} />
         ))}
         <ParticleField />
-        <Stars
-          radius={50}
-          depth={50}
-          count={1500}
-          factor={3}
-          saturation={0.5}
-          fade
-          speed={0.5}
-        />
+        <Stars radius={50} depth={50} count={1200} factor={3} saturation={0} fade speed={0.4} />
         <Environment preset="night" />
       </Suspense>
     </>
@@ -300,7 +273,7 @@ export default function HeroScene() {
         enablePan={false}
         enableZoom={false}
         autoRotate
-        autoRotateSpeed={0.4}
+        autoRotateSpeed={0.35}
         minPolarAngle={Math.PI / 3}
         maxPolarAngle={Math.PI / 1.8}
       />

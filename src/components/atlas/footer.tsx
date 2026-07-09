@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Reveal } from "./reveal";
+import Magnetic from "./magnetic";
 import AnimatedSocials from "./animated-socials";
 
 export default function Footer() {
@@ -24,116 +23,107 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative mt-auto">
-      {/* Final CTA banner */}
-      <section className="relative py-16 sm:py-24">
-        <div className="container mx-auto px-4 sm:px-6">
-          <Reveal>
-            <div className="relative max-w-5xl mx-auto rounded-3xl overflow-hidden p-8 sm:p-12 lg:p-16 text-center border-gradient">
-              <div className="absolute inset-0 -z-10">
-                <div className="absolute inset-0 bg-gradient-to-br from-atlas-violet/30 via-atlas-cyan/20 to-atlas-pink/20" />
-                <div className="absolute inset-0 grid-bg opacity-30" />
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-atlas-violet/30 blur-[100px]" />
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass mb-6"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-atlas-cyan" />
-                <span className="text-xs font-medium text-foreground/80 tracking-wide">
-                  Launch week — 40% off lifetime
-                </span>
-              </motion.div>
-
-              <h2 className="text-h2 mb-5">
-                Stop tweaking your portfolio.
-                <br className="hidden sm:block" />{" "}
-                <span className="text-gradient-violet">Start getting hired.</span>
-              </h2>
-              <p className="text-lead text-foreground/70 max-w-2xl mx-auto mb-8">
-                Atlas builds the portfolio you'd build if you had a year and a
-                design team. Describe your work. Ship in minutes.
-              </p>
-
-              <form
-                onSubmit={submit}
-                className="flex flex-col sm:flex-row items-stretch justify-center gap-3 max-w-xl mx-auto"
-              >
-                <Input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@work.com"
-                  className="flex-1 glass border-white/15 bg-white/5 h-12 text-base"
-                />
-                <Button
-                  size="lg"
-                  className="bg-gradient-to-r from-atlas-violet to-atlas-cyan text-white hover:shadow-[0_0_30px_rgba(124,58,237,0.55)] border-0 group whitespace-nowrap h-12"
-                >
-                  Get my invite
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </form>
-              <p className="text-xs text-foreground/50 mt-4">
-                No spam. One invite email. Unsubscribe with one click.
-              </p>
+    <footer className="relative mt-auto border-t border-border">
+      {/* Final CTA — editorial, restrained */}
+      <section className="relative py-20 sm:py-28">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-7">
+              <Reveal>
+                <span className="label-mono text-accent">— one last thing</span>
+                <h2 className="text-display mt-5 leading-[1.05]">
+                  Stop tweaking.
+                  <br />
+                  <span className="em-serif text-foreground/50">Start getting hired.</span>
+                </h2>
+              </Reveal>
             </div>
-          </Reveal>
+            <div className="lg:col-span-5">
+              <Reveal delay={0.15}>
+                <p className="text-lead text-foreground/65 mb-6 max-w-md">
+                  Atlas builds the portfolio you'd build if you had a year and a
+                  design team. Describe your work. Ship in minutes.
+                </p>
+                <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2 max-w-md">
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@work.com"
+                    className="flex-1 h-12 px-4 rounded-full bg-transparent border border-border text-base placeholder:text-foreground/40 focus:outline-none focus:border-accent transition-colors"
+                  />
+                  <Magnetic strength={0.3}>
+                    <button
+                      type="submit"
+                      data-cursor="join"
+                      className="h-12 px-6 rounded-full bg-foreground text-background font-medium text-sm hover:bg-accent transition-colors duration-300 whitespace-nowrap inline-flex items-center gap-2"
+                    >
+                      Get my invite
+                      <ArrowRight className="w-4 h-4 arrow-shift" />
+                    </button>
+                  </Magnetic>
+                </form>
+                <p className="text-xs text-foreground/40 mt-3">
+                  No spam. One invite email. Unsubscribe with one click.
+                </p>
+              </Reveal>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Footer links */}
-      <div className="border-t border-white/10 py-10 sm:py-12">
-        <div className="container mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 mb-10">
-            <div className="col-span-2">
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-atlas-violet to-atlas-cyan flex items-center justify-center">
-                  <Sparkles className="w-4.5 h-4.5 text-white" />
-                </div>
-                <span className="font-display font-bold text-xl tracking-tight">
-                  Atlas
-                </span>
+      {/* Masthead — magazine colophon style */}
+      <div className="border-t border-border py-12 sm:py-14">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-8 sm:gap-10">
+            {/* Wordmark + tagline */}
+            <div className="col-span-2 md:col-span-5">
+              <div className="flex items-baseline gap-1.5 mb-4">
+                <span className="font-serif text-4xl tracking-tight">Atlas</span>
+                <span className="text-accent text-4xl leading-none">.</span>
               </div>
-              <p className="text-sm text-foreground/60 max-w-xs leading-relaxed">
-                The AI-native portfolio builder. Describe your work. Ship a
-                portfolio that gets you hired.
+              <p className="font-serif italic text-lg text-foreground/60 max-w-xs leading-snug">
+                The portfolio builder for people who'd rather ship than tweak.
               </p>
               <AnimatedSocials />
             </div>
 
-            <div>
-              <h4 className="text-sm font-semibold mb-3.5">Product</h4>
-              <ul className="space-y-2.5 text-sm text-foreground/60">
-                <li><a href="#features" className="hover:text-foreground transition-colors">Features</a></li>
-                <li><a href="#how" className="hover:text-foreground transition-colors">How it works</a></li>
-                <li><a href="#demo" className="hover:text-foreground transition-colors">Live demo</a></li>
-                <li><a href="#showcase" className="hover:text-foreground transition-colors">Metrics</a></li>
+            {/* Issue / Index */}
+            <div className="md:col-span-3">
+              <div className="label-mono text-foreground/40 mb-4">Index</div>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#capabilities" className="link-underline text-foreground/70 hover:text-foreground">01 — Capabilities</a></li>
+                <li><a href="#process" className="link-underline text-foreground/70 hover:text-foreground">02 — Process</a></li>
+                <li><a href="#demo" className="link-underline text-foreground/70 hover:text-foreground">03 — Live</a></li>
+                <li><a href="#manifesto" className="link-underline text-foreground/70 hover:text-foreground">04 — Atlas</a></li>
               </ul>
             </div>
 
-            <div>
-              <h4 className="text-sm font-semibold mb-3.5">Company</h4>
-              <ul className="space-y-2.5 text-sm text-foreground/60">
-                <li><a href="#" className="hover:text-foreground transition-colors">About</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">Careers</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">Privacy</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">Terms</a></li>
-              </ul>
+            {/* Colophon */}
+            <div className="md:col-span-4">
+              <div className="label-mono text-foreground/40 mb-4">Colophon</div>
+              <p className="text-sm text-foreground/60 leading-relaxed mb-4">
+                Set in <span className="font-serif italic">Instrument Serif</span> & Inter. Rendered with three.js. Drafted by an AI that read 4,000 portfolios so you don't have to write one from scratch.
+              </p>
+              <div className="flex items-center gap-2 text-xs text-foreground/40">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                All systems operational
+              </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-foreground/50">
-            <div>© 2026 Atlas Labs, Inc. Built for people who'd rather ship than tweak.</div>
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-atlas-cyan animate-pulse" />
-              All systems operational
+          {/* Bottom rule */}
+          <div className="rule mt-10 mb-6" />
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-foreground/40">
+            <div className="flex items-center gap-4">
+              <span className="label-mono">© 2026 Atlas Labs</span>
+              <span className="hidden sm:inline text-foreground/20">/</span>
+              <a href="#" className="label-mono hover:text-foreground">Privacy</a>
+              <a href="#" className="label-mono hover:text-foreground">Terms</a>
             </div>
+            <div className="label-mono">Brooklyn · Lagos · Berlin</div>
           </div>
         </div>
       </div>

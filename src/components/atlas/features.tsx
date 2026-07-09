@@ -1,173 +1,164 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef } from "react";
-import {
-  Wand2,
-  LayoutTemplate,
-  BarChart3,
-  Globe,
-  Palette,
-  Zap,
-} from "lucide-react";
-import { Reveal, StaggerGroup, staggerItem } from "./reveal";
-import AnimatedIcon from "./animated-icon";
+import { useState } from "react";
+import { Reveal } from "./reveal";
 
-interface Feature {
-  icon: typeof Wand2;
+interface Capability {
+  n: string;
   title: string;
-  desc: string;
-  color: string;
-  variant: "pulse" | "wiggle" | "bounce" | "rotate" | "tilt";
+  /** Strong claim — opinionated */
+  claim: string;
+  /** Detail shown on hover/desktop */
+  detail: string;
 }
 
-const FEATURES: Feature[] = [
+const CAPABILITIES: Capability[] = [
   {
-    icon: Wand2,
-    title: "AI generation",
-    desc: "Describe your work in a sentence. Atlas drafts your headline, about, projects, and CTA in the voice of a senior copywriter — not a template.",
-    color: "#7C3AED",
-    variant: "wiggle",
+    n: "01",
+    title: "Drafting",
+    claim: "Writes like the senior you couldn't afford to hire.",
+    detail:
+      "Atlas drafts your headline, about, project list, and CTA in the voice of a senior copywriter. Not a template. Not a fill-in-the-blank. Real sentences, written for you, about the work you actually did.",
   },
   {
-    icon: LayoutTemplate,
-    title: "240+ templates",
-    desc: "From minimal editorial to bold grid, every template adapts to your content. Switch layouts without re-writing a single line of copy.",
-    color: "#06B6D4",
-    variant: "pulse",
+    n: "02",
+    title: "Layout",
+    claim: "240 templates, all designed by humans who hate templates.",
+    detail:
+      "From editorial single-column to bold grid — every layout adapts to your content. Switch templates and your copy reformats without re-writing. We surveyed 4,000 portfolios to find the patterns that actually convert.",
   },
   {
-    icon: BarChart3,
-    title: "Live analytics",
-    desc: "See who's viewing your portfolio, which projects they linger on, and where they drop off. Real-time, privacy-first, no cookies.",
-    color: "#EC4899",
-    variant: "bounce",
+    n: "03",
+    title: "Analytics",
+    claim: "Tells you who read your work and where they stopped.",
+    detail:
+      "Real-time, privacy-first, no cookies. See which projects recruiters linger on, which sections make them bounce, and which links they actually click. Then act on it without a dashboard certification.",
   },
   {
-    icon: Globe,
-    title: "Custom domains",
-    desc: "Ship to yourname.design, .dev, or .io in two clicks. SSL, CDN, and SEO meta tags are wired up the moment you hit publish.",
-    color: "#F59E0B",
-    variant: "rotate",
+    n: "04",
+    title: "Domains",
+    claim: "Ships to yourname.design in the time it takes to spell it.",
+    detail:
+      "Two clicks to a custom domain. SSL, CDN, SEO meta tags, OG images, structured data — wired up the moment you hit publish. Not a checklist. Not an upsell. Just done.",
   },
   {
-    icon: Palette,
-    title: "Theme engine",
-    desc: "Every palette, type pair, and motion preset is themeable. Drag a single slider and watch the entire site recolor in real time.",
-    color: "#10B981",
-    variant: "tilt",
+    n: "05",
+    title: "Theming",
+    claim: "Every pixel responsive to one slider.",
+    detail:
+      "Drag the radius slider. Watch the entire site reshape. Drag the type slider. Watch every heading recalculate. Theming that feels like a tool, not a settings page.",
   },
   {
-    icon: Zap,
-    title: "1-second deploys",
-    desc: "Atlas ships to a global edge network. From draft to live in under a second — no build step, no waiting, no broken preview links.",
-    color: "#A78BFA",
-    variant: "pulse",
+    n: "06",
+    title: "Shipping",
+    claim: "From draft to live in under a second. Actually.",
+    detail:
+      "Atlas deploys to a global edge network. No build step. No preview link that breaks. Edit your site at 2am, hit save, and your recruiter sees the new version at 9am. That's the whole promise.",
   },
 ];
 
-function TiltCard({ feature }: { feature: Feature }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.transform = `perspective(1000px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
-    el.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
-    el.style.setProperty("--my", `${(y + 0.5) * 100}%`);
-  };
-
-  const handleLeave = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(0px)";
-  };
+function CapabilityRow({ cap, index }: { cap: Capability; index: number }) {
+  const [hovered, setHovered] = useState(false);
 
   return (
-    <motion.div variants={staggerItem} className="perspective-1000">
+    <Reveal delay={index * 0.05}>
       <div
-        ref={ref}
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
-        className="preserve-3d relative h-full p-6 sm:p-7 rounded-2xl glass-card transition-transform duration-300 ease-out group cursor-default"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className="group relative grid grid-cols-12 gap-4 sm:gap-6 py-6 sm:py-8 border-t border-border cursor-default transition-colors"
         style={{
-          background: `radial-gradient(circle at var(--mx, 50%) var(--my, 50%), ${feature.color}1f 0%, transparent 60%), linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%)`,
+          borderColor: hovered ? "rgba(255, 92, 57, 0.25)" : "rgba(242, 239, 230, 0.08)",
         }}
       >
-        {/* Inner glow border on hover */}
+        {/* Hover wash */}
         <div
-          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+          className="absolute inset-0 -z-10 transition-opacity duration-500"
           style={{
-            boxShadow: `inset 0 0 0 1px ${feature.color}55, 0 0 30px ${feature.color}22`,
+            opacity: hovered ? 1 : 0,
+            background:
+              "linear-gradient(90deg, rgba(255, 92, 57, 0.05) 0%, transparent 60%)",
           }}
         />
 
-        <div className="flex items-center justify-between mb-5">
-          <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105"
-            style={{
-              background: `linear-gradient(135deg, ${feature.color}, ${feature.color}99)`,
-              boxShadow: `0 0 24px ${feature.color}55`,
-            }}
+        {/* Number */}
+        <div className="col-span-2 sm:col-span-1">
+          <span
+            className="label-mono transition-colors duration-300"
+            style={{ color: hovered ? "var(--atlas-accent)" : "rgba(242, 239, 230, 0.4)" }}
           >
-            <AnimatedIcon
-              icon={feature.icon}
-              color="#fff"
-              size={22}
-              variant={feature.variant}
-            />
-          </div>
-          {/* Corner dot */}
-          <div
-            className="w-2 h-2 rounded-full transition-transform duration-300 group-hover:scale-150"
-            style={{ background: feature.color, boxShadow: `0 0 10px ${feature.color}` }}
-          />
+            {cap.n}
+          </span>
         </div>
 
-        <h3
-          className="text-h3 mb-2 transition-colors"
-          style={{ color: feature.color }}
-        >
-          {feature.title}
-        </h3>
-        <p className="text-body text-foreground/65 leading-relaxed">
-          {feature.desc}
-        </p>
+        {/* Title */}
+        <div className="col-span-10 sm:col-span-3">
+          <h3 className="text-h3 transition-colors duration-300" style={{ color: hovered ? "var(--atlas-accent)" : "#F2EFE6" }}>
+            {cap.title}
+          </h3>
+        </div>
+
+        {/* Claim + detail */}
+        <div className="col-span-12 sm:col-span-7 sm:col-start-6 lg:col-start-6">
+          <p className="text-lead text-foreground/85 leading-snug">
+            {cap.claim}
+          </p>
+          <motion.p
+            initial={false}
+            animate={{
+              height: hovered ? "auto" : 0,
+              opacity: hovered ? 1 : 0,
+              marginTop: hovered ? 12 : 0,
+            }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden text-body text-foreground/60 max-w-xl"
+          >
+            {cap.detail}
+          </motion.p>
+        </div>
+
+        {/* Arrow on hover — desktop */}
+        <div className="hidden lg:flex col-span-1 items-start justify-end pt-1.5">
+          <motion.span
+            animate={{ x: hovered ? 0 : -8, opacity: hovered ? 1 : 0 }}
+            transition={{ duration: 0.3 }}
+            className="text-accent"
+          >
+            →
+          </motion.span>
+        </div>
       </div>
-    </motion.div>
+    </Reveal>
   );
 }
 
-export default function Features() {
+export default function Capabilities() {
   return (
-    <section id="features" className="relative py-[var(--space-section)]">
-      <div className="container mx-auto px-4 sm:px-6">
-        <Reveal className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass mb-5">
-            <span className="text-xs font-medium text-foreground/80 tracking-wide">
-              Capabilities
-            </span>
+    <section id="capabilities" className="relative py-[var(--space-section)]">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Section header — editorial */}
+        <div className="grid lg:grid-cols-12 gap-6 mb-12 sm:mb-16">
+          <div className="lg:col-span-4">
+            <Reveal>
+              <span className="label-mono text-accent">01 / Capabilities</span>
+            </Reveal>
           </div>
-          <h2 className="text-h2">
-            Everything a senior design team
-            <br className="hidden sm:block" /> would do for you.{" "}
-            <span className="text-gradient-cyan">In one tool.</span>
-          </h2>
-          <p className="mt-5 text-lead text-foreground/65">
-            Atlas collapses the gap between "I should update my portfolio" and
-            "I just shipped my portfolio." Six core capabilities, working
-            together in real time.
-          </p>
-        </Reveal>
+          <div className="lg:col-span-8">
+            <Reveal delay={0.1}>
+              <h2 className="text-h2 max-w-2xl">
+                Six things a senior design team would do for you.{" "}
+                <span className="em-serif text-foreground/50">Atlas does all six before lunch.</span>
+              </h2>
+            </Reveal>
+          </div>
+        </div>
 
-        <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {FEATURES.map((f) => (
-            <TiltCard key={f.title} feature={f} />
+        {/* Capabilities list */}
+        <div className="border-b border-border">
+          {CAPABILITIES.map((c, i) => (
+            <CapabilityRow key={c.n} cap={c} index={i} />
           ))}
-        </StaggerGroup>
+        </div>
       </div>
     </section>
   );

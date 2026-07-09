@@ -79,13 +79,13 @@ function AnimatedSocialIcon({ icon, href }: { icon: IconKey; href: string }) {
         className="absolute -inset-[2px] rounded-[14px]"
         style={{
           background:
-            "conic-gradient(from 0deg, #7C3AED, #06B6D4, #EC4899, #F59E0B, #7C3AED)",
+            "conic-gradient(from 0deg, #FF5C39, #F2EFE6, #FF5C39)",
         }}
       />
       {/* Inner background (always visible) */}
       <div className="absolute inset-0 rounded-xl glass" />
       {/* Inner darker core (revealed on hover to make the ring pop) */}
-      <div className="absolute inset-[1px] rounded-[11px] bg-[#0a0a1f]/90" />
+      <div className="absolute inset-[1px] rounded-[11px] bg-[#08070C]/95" />
 
       {/* Icon */}
       <motion.svg
@@ -103,12 +103,12 @@ function AnimatedSocialIcon({ icon, href }: { icon: IconKey; href: string }) {
         <motion.path
           d={path}
           fill="none"
-          stroke="#22D3EE"
+          stroke="#FF5C39"
           strokeWidth={0.6}
           strokeLinecap="round"
           strokeLinejoin="round"
           variants={strokeVariants}
-          style={{ filter: "drop-shadow(0 0 3px rgba(34, 211, 238, 0.8))" }}
+          style={{ filter: "drop-shadow(0 0 3px rgba(255, 92, 57, 0.8))" }}
         />
       </motion.svg>
     </motion.a>
