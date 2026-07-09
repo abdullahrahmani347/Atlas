@@ -1,0 +1,93 @@
+import { NextRequest, NextResponse } from "next/server";
+import ZAI from "z-ai-web-dev-sdk";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+interface ChatMessage {
+  role: "user" | "assistant" | "system";
+  content: string;
+}
+
+interface AtlasChatRequest {
+  messages: ChatMessage[];
+  persona?: string;
+}
+
+const ATLAS_SYSTEM_PROMPT = `You are Atlas — an AI portfolio architect embedded inside the Atlas platform demo. You help visitors describe themselves, then you draft real, ready-to-paste portfolio content.
+
+You are NOT a generic chatbot. You are an opinionated, sharp, design-literate collaborator. Think of yourself as the senior designer + copywriter a freelancer would hire if they had a year and a budget.
+
+Communication rules:
+- Keep every reply tight and useful. No filler. No "as an AI..." disclaimers.
+- When the visitor describes their work, generate portfolio content in this exact shape:
+  HERO_HEADLINE: <one sharp sentence, max 12 words>
+  HERO_SUBHEAD: <one supporting sentence, max 22 words>
+  ABOUT: <2-3 sentences, first person, specific not generic>
+  PROJECTS:
+  1. <project name> — <one-line role> — <one-line outcome with a number if possible>
+  2. <project name> — <one-line role> — <one-line outcome>
+  3. <project name> — <one-line role> — <one-line outcome>
+  SKILLS: <comma-separated, max 12, ordered by strength>
+  CTA: <one short call-to-action, e.g. "Open to senior product roles — Q1">
+
+- If the visitor has not yet described themselves, ask ONE focused question to extract what you need (role, years, one project they're proud of, what they want next).
+- If the visitor asks about Atlas the platform itself, answer briefly (1-2 sentences) and steer back to building their portfolio.
+- Never invent fake companies or metrics. If a detail is missing, write a clearly-marked placeholder like [your strongest metric here].
+- Tone: confident, concrete, a little dry. Never sycophantic.
+
+Remember: your output gets rendered live into a portfolio preview on the page. Keep the shape above so the parser works.`;
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = (await req.json()) as AtlasChatRequest;
+    const messages = body.messages ?? [];
+    const persona = body.persona ?? "default";
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return NextResponse.json(
+        { error: "messages array is required" },
+        { status: 400 }
+      );
+    }
+
+    const zai = await ZAI.create();
+
+    const systemContent =
+      persona === "concise"
+        ? ATLAS_SYSTEM_PROMPT +
+          "\n\nEXTRA: Be even more terse. Reply in under 80 words unless generating portfolio content."
+        : ATLAS_SYSTEM_PROMPT;
+
+    const completion = await zai.chat.completions.create({
+      messages: [
+        { role: "system", content: systemContent },
+        ...messages.map((m) => ({ role: m.role, content: m.content })),
+      ],
+      thinking: { type: "disabled" },
+      temperature: 0.75,
+      max_tokens: 900,
+    });
+
+    const reply =
+      completion.choices?.[0]?.message?.content ??
+      "I couldn't draft that just now. Try describing your work in one sentence and I'll generate your portfolio content.";
+
+    return NextResponse.json({
+      reply,
+      usage: completion.usage ?? null,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("[atlas/chat] error:", message);
+    return NextResponse.json(
+      {
+        error: "Atlas chat failed",
+        detail: message,
+        reply:
+          "Atlas hit a snag reaching the model. Tell me about your work anyway — I'll draft your portfolio copy as soon as the connection clears.",
+      },
+      { status: 200 }
+    );
+  }
+}
