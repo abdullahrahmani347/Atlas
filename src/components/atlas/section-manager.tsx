@@ -13,9 +13,14 @@ import {
   Mic,
   Newspaper,
   LayoutList,
+  Clock,
+  Grid3x3,
+  Zap,
+  PenLine,
+  FlaskConical,
 } from "lucide-react";
 import { usePortfolioStore } from "@/store/portfolio-store";
-import { SECTION_TYPE_LABELS, type SectionType, type CustomSection } from "@/lib/atlas/types";
+import { SECTION_TYPE_LABELS, RICH_SECTION_TYPES, type SectionType, type CustomSection } from "@/lib/atlas/types";
 import EditableText from "./editable-text";
 
 const SECTION_ICONS: Record<SectionType, React.ElementType> = {
@@ -25,16 +30,14 @@ const SECTION_ICONS: Record<SectionType, React.ElementType> = {
   speaking: Mic,
   press: Newspaper,
   custom: LayoutList,
+  "experience-timeline": Clock,
+  "skills-matrix": Grid3x3,
+  "currently-building": Zap,
+  writing: PenLine,
+  "side-projects": FlaskConical,
 };
 
-const ADDABLE_SECTIONS: SectionType[] = [
-  "experience",
-  "education",
-  "awards",
-  "speaking",
-  "press",
-  "custom",
-];
+const ADDABLE_SECTIONS = RICH_SECTION_TYPES;
 
 export default function SectionManager({
   dark,

@@ -54,7 +54,12 @@ export type SectionType =
   | "awards"
   | "speaking"
   | "press"
-  | "custom";
+  | "custom"
+  | "experience-timeline"
+  | "skills-matrix"
+  | "currently-building"
+  | "writing"
+  | "side-projects";
 
 export interface SectionItem {
   id: string;
@@ -62,6 +67,20 @@ export interface SectionItem {
   org: string;
   period: string;
   description: string;
+  // Extended fields for rich sections
+  metric?: string;          // For experience-timeline
+  bullets?: string[];       // For experience-timeline
+  // For skills-matrix
+  skillCategory?: string;
+  skillName?: string;
+  skillLevel?: "expert" | "advanced" | "intermediate" | "beginner";
+  // For writing/side-projects
+  link?: string;
+  excerpt?: string;
+  techStack?: string;
+  date?: string;
+  // For currently-building
+  buildingType?: "working" | "learning" | "exploring";
 }
 
 export const SECTION_TYPE_LABELS: Record<SectionType, string> = {
@@ -71,6 +90,11 @@ export const SECTION_TYPE_LABELS: Record<SectionType, string> = {
   speaking: "Speaking",
   press: "Press",
   custom: "Custom",
+  "experience-timeline": "Experience Timeline",
+  "skills-matrix": "Skills Matrix",
+  "currently-building": "Currently Building",
+  writing: "Writing & Talks",
+  "side-projects": "Side Projects",
 };
 
 export const SECTION_TYPE_PLACEHOLDERS: Record<SectionType, { title: string; org: string; description: string }> = {
@@ -80,7 +104,26 @@ export const SECTION_TYPE_PLACEHOLDERS: Record<SectionType, { title: string; org
   speaking: { title: "Designing for AI", org: "Config 2025", description: "30-minute talk on AI-native UX patterns." },
   press: { title: "Featured in Fast Company", org: "Fast Company", description: "Profile on AI-first design tools." },
   custom: { title: "Section title", org: "Organization", description: "Description goes here." },
+  "experience-timeline": { title: "Senior Product Designer", org: "Acme Corp", description: "Led the design system overhaul." },
+  "skills-matrix": { title: "Figma", org: "Design", description: "Expert" },
+  "currently-building": { title: "Building", org: "", description: "A real-time collaboration tool for designers." },
+  writing: { title: "Designing for Trust", org: "Smashing Magazine", description: "How to design interfaces people believe in." },
+  "side-projects": { title: "Pace", org: "", description: "A minimalist running tracker. React Native + SQLite." },
 };
+
+// Rich section types that can be added via the section manager
+export const RICH_SECTION_TYPES: SectionType[] = [
+  "experience-timeline",
+  "skills-matrix",
+  "currently-building",
+  "writing",
+  "side-projects",
+  "experience",
+  "education",
+  "awards",
+  "speaking",
+  "press",
+];
 
 // ---------- Pages ----------
 

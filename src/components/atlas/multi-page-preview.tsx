@@ -47,6 +47,7 @@ export default function MultiPagePreview({
     email,
     location,
     availability,
+    sections,
     setField,
     updateProject,
     setProjectThumbnail,
@@ -385,6 +386,22 @@ export default function MultiPagePreview({
               </div>
             </div>
           )}
+
+          {/* Rich custom sections */}
+          {sections.map((section) => (
+            <RichSectionRenderer
+              key={section.id}
+              section={section}
+              previewFg={previewFg}
+              previewMuted={previewMuted}
+              previewBorder={previewBorder}
+              theme={theme}
+              radius={radius}
+              cardBg={cardBg}
+              titleFont={titleFont}
+              bodyFont={bodyFont}
+            />
+          ))}
         </div>
       )}
 
@@ -422,4 +439,201 @@ export default function MultiPagePreview({
       )}
     </div>
   );
+}
+
+
+// ---------- Rich Section Renderer ----------
+
+function RichSectionRenderer({
+  section,
+  previewFg,
+  previewMuted,
+  previewBorder,
+  theme,
+  radius,
+  cardBg,
+  titleFont,
+  bodyFont,
+}: {
+  section: any;
+  previewFg: string;
+  previewMuted: string;
+  previewBorder: string;
+  theme: { primary: string; accent: string };
+  radius: number;
+  cardBg: string;
+  titleFont: string;
+  bodyFont: string;
+}) {
+  if (!section.items || section.items.length === 0) return null;
+  const st = section.type;
+
+  return (
+    <div className="mb-5">
+      <div className="label-mono mb-3" style={{ color: theme.primary }}>{section.title}</div>
+
+      {/* Experience Timeline */}
+      {st === "experience-timeline" && (
+        <div className="space-y-3">
+          {section.items.map((item: any, i: number) => (
+            <div key={item.id || i} className="relative pl-5" style={{ borderLeft: `2px solid ${theme.primary}33` }}>
+              <div className="absolute -left-1.5 top-1 w-2.5 h-2.5 rounded-full" style={{ background: theme.primary }} />
+              <div className="flex items-baseline justify-between mb-1">
+                <span className="text-sm font-medium" style={{ color: previewFg, fontFamily: bodyFont }}>{item.title}</span>
+                <span className="label-mono text-[10px]" style={{ color: previewMuted }}>{item.period}</span>
+              </div>
+              <div className="text-[11px] mb-1" style={{ color: theme.primary, fontFamily: bodyFont }}>{item.org}</div>
+              {item.bullets && item.bullets.length > 0 && (
+                <ul className="space-y-0.5 mb-1">
+                  {item.bullets.map((b: string, bi: number) => (
+                    <li key={bi} className="text-[11px] flex items-start gap-1.5" style={{ color: previewMuted, fontFamily: bodyFont }}>
+                      <span style={{ color: theme.primary }}>·</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {item.description && (
+                <p className="text-[11px]" style={{ color: previewMuted, fontFamily: bodyFont }}>{item.description}</p>
+              )}
+              {item.metric && (
+                <div className="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-mono" style={{ background: `${theme.primary}1a`, color: theme.primary }}>
+                  {item.metric}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Skills Matrix */}
+      {st === "skills-matrix" && (
+        <div className="space-y-3">
+          {(() => {
+            const categories: Record<string, any[]> = {};
+            section.items.forEach((item: any) => {
+              const cat = item.skillCategory || item.org || "Other";
+              if (!categories[cat]) categories[cat] = [];
+              categories[cat].push(item);
+            });
+            return Object.entries(categories).map(([cat, items]) => (
+              <div key={cat}>
+                <div className="label-mono text-[10px] mb-2" style={{ color: previewMuted }}>{cat}</div>
+                <div className="space-y-1.5">
+                  {items.map((item, i) => (
+                    <div key={item.id || i} className="flex items-center gap-2">
+                      <span className="text-xs flex-1" style={{ color: previewFg, fontFamily: bodyFont }}>{item.skillName || item.title}</span>
+                      <div className="flex gap-0.5">
+                        {[0, 1, 2, 3].map((dot) => (
+                          <div
+                            key={dot}
+                            className="w-1.5 h-1.5 rounded-full"
+                            style={{
+                              background: dot < levelToDots(item.skillLevel) ? theme.primary : `${theme.primary}22`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[9px] w-16 text-right" style={{ color: previewMuted }}>{item.skillLevel || item.description}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ));
+          })()}
+        </div>
+      )}
+
+      {/* Currently Building */}
+      {st === "currently-building" && (
+        <div className="space-y-2">
+          {section.items.map((item: any, i: number) => (
+            <div key={item.id || i} className="flex items-start gap-3 p-3 rounded-lg" style={{ background: cardBg, border: `1px solid ${previewBorder}` }}>
+              <div className="flex-shrink-0 mt-0.5">
+                {item.buildingType === "learning" ? (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded font-mono" style={{ background: `${theme.accent}22`, color: theme.accent }}>Learning</span>
+                ) : item.buildingType === "exploring" ? (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded font-mono" style={{ background: `${theme.primary}22`, color: theme.primary }}>Exploring</span>
+                ) : (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded font-mono" style={{ background: `${theme.primary}22`, color: theme.primary }}>Building</span>
+                )}
+              </div>
+              <div className="flex-1">
+                <div className="text-sm" style={{ color: previewFg, fontFamily: bodyFont }}>{item.description}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Writing & Talks */}
+      {st === "writing" && (
+        <div className="space-y-2">
+          {section.items.map((item: any, i: number) => (
+            <div key={item.id || i} className="p-3 rounded-lg" style={{ background: cardBg, border: `1px solid ${previewBorder}` }}>
+              <div className="flex items-baseline justify-between mb-1">
+                <span className="text-sm font-medium" style={{ color: previewFg, fontFamily: titleFont }}>{item.title}</span>
+                <span className="label-mono text-[10px]" style={{ color: previewMuted }}>{item.date || item.period}</span>
+              </div>
+              <div className="text-[11px] mb-1" style={{ color: theme.primary, fontFamily: bodyFont }}>{item.org}</div>
+              {item.excerpt && (
+                <p className="text-[11px] leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{item.excerpt}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Side Projects */}
+      {st === "side-projects" && (
+        <div className="grid grid-cols-2 gap-2">
+          {section.items.map((item: any, i: number) => (
+            <div key={item.id || i} className="p-3 rounded-lg" style={{ background: cardBg, border: `1px solid ${previewBorder}` }}>
+              <div className="text-sm font-medium mb-1" style={{ color: previewFg, fontFamily: titleFont }}>{item.title}</div>
+              <p className="text-[10px] leading-relaxed mb-2" style={{ color: previewMuted, fontFamily: bodyFont }}>{item.description}</p>
+              {item.techStack && (
+                <div className="flex flex-wrap gap-1">
+                  {item.techStack.split(",").map((tech: string, ti: number) => (
+                    <span key={ti} className="px-1.5 py-0.5 text-[9px] font-mono rounded" style={{ background: `${theme.primary}15`, color: theme.primary }}>
+                      {tech.trim()}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Default: standard sections (experience, education, awards, speaking, press, custom) */}
+      {["experience", "education", "awards", "speaking", "press", "custom"].includes(st) && (
+        <div className="space-y-2">
+          {section.items.map((item: any, i: number) => (
+            <div key={item.id || i} className="flex items-start gap-3 p-2.5 rounded-lg" style={{ background: cardBg, border: `1px solid ${previewBorder}` }}>
+              <div className="w-0.5 self-stretch rounded-full flex-shrink-0" style={{ background: theme.primary }} />
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium" style={{ color: previewFg, fontFamily: bodyFont }}>{item.title}</div>
+                <div className="text-[11px] mt-0.5" style={{ color: previewMuted, fontFamily: bodyFont }}>
+                  {item.org}{item.period ? ` · ${item.period}` : ""}
+                </div>
+                {item.description && (
+                  <p className="text-[11px] mt-1 leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{item.description}</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function levelToDots(level?: string): number {
+  switch (level) {
+    case "expert": return 4;
+    case "advanced": return 3;
+    case "intermediate": return 2;
+    case "beginner": return 1;
+    default: return 3;
+  }
 }

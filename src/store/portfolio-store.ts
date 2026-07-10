@@ -207,19 +207,39 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   addSection: (type) =>
     set((s) => {
       const ph = SECTION_TYPE_PLACEHOLDERS[type];
+      const title = SECTION_TYPE_LABELS[type] || type;
+      const baseItem = {
+        id: genId(),
+        title: ph.title,
+        org: ph.org,
+        period: "",
+        description: ph.description,
+      };
+
+      // Add type-specific default fields
+      let item: any = { ...baseItem };
+      if (type === "experience-timeline") {
+        item.period = "2023–2024";
+        item.metric = "+34% activation";
+        item.bullets = ["Led design system overhaul", "Shipped 12 features"];
+      } else if (type === "skills-matrix") {
+        item.skillCategory = ph.org;
+        item.skillName = ph.title;
+        item.skillLevel = "expert";
+      } else if (type === "currently-building") {
+        item.buildingType = "working";
+      } else if (type === "writing") {
+        item.date = "2024";
+        item.excerpt = ph.description;
+      } else if (type === "side-projects") {
+        item.techStack = "React, Node";
+      }
+
       const newSection: CustomSection = {
         id: genId(),
         type,
-        title: type.charAt(0).toUpperCase() + type.slice(1),
-        items: [
-          {
-            id: genId(),
-            title: ph.title,
-            org: ph.org,
-            period: "",
-            description: ph.description,
-          },
-        ],
+        title,
+        items: [item],
       };
       return { sections: [...s.sections, newSection], dirty: true };
     }),
