@@ -1,11 +1,18 @@
 "use client";
 
-import { type ReactNode, type CSSProperties, useEffect, useRef, useState, type ElementType } from "react";
+import {
+  type ReactNode,
+  type CSSProperties,
+  type ElementType,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 /**
  * Lightweight framer-motion replacement using pure CSS.
- * Exports: motion, AnimatePresence, Reveal
  * Supports: motion.div, motion.a, motion.span, motion.p, motion.blockquote, motion.section
+ * Plus: AnimatePresence (no-op), Reveal (IntersectionObserver)
  */
 
 interface MotionProps {
@@ -24,19 +31,18 @@ interface MotionProps {
   [key: string]: any;
 }
 
-function MotionComponent({ as: Tag = "div", ...props }: MotionProps & { as?: ElementType }) {
-  const {
-    children,
-    initial,
-    animate,
-    transition,
-    whileInView,
-    viewport,
-    style,
-    className,
-    ...rest
-  } = props;
-
+function MotionComponent({
+  as: Tag = "div",
+  children,
+  initial,
+  animate,
+  transition,
+  whileInView,
+  viewport,
+  style,
+  className,
+  ...rest
+}: MotionProps & { as?: ElementType }) {
   const [mounted, setMounted] = useState(false);
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -61,7 +67,7 @@ function MotionComponent({ as: Tag = "div", ...props }: MotionProps & { as?: Ele
     return () => observer.disconnect();
   }, [whileInView, viewport]);
 
-  const target = whileInView ? (inView ? whileInView : initial) : (animate || initial);
+  const target = whileInView ? (inView ? whileInView : initial) : animate || initial;
   const dur = transition?.duration ?? 0.3;
   const delay = transition?.delay ?? 0;
 
@@ -86,6 +92,7 @@ function MotionComponent({ as: Tag = "div", ...props }: MotionProps & { as?: Ele
 
 function toCss(anim: Record<string, any>): CSSProperties {
   const css: CSSProperties = {};
+  if (!anim) return css;
   if (anim.opacity !== undefined) css.opacity = anim.opacity;
   if (anim.x !== undefined || anim.y !== undefined) {
     css.transform = `translate(${anim.x || 0}px, ${anim.y || 0}px)`;
@@ -97,11 +104,15 @@ function toCss(anim: Record<string, any>): CSSProperties {
   return css;
 }
 
-export const motion = new Proxy({} as any, {
-  get(_, tag: string) {
-    return (props: MotionProps) => <MotionComponent as={tag as ElementType} {...props} />;
-  },
-});
+// Pre-defined motion components (no Proxy — stable component identity)
+export const motion = {
+  div: (props: MotionProps) => <MotionComponent as="div" {...props} />,
+  a: (props: MotionProps) => <MotionComponent as="a" {...props} />,
+  span: (props: MotionProps) => <MotionComponent as="span" {...props} />,
+  p: (props: MotionProps) => <MotionComponent as="p" {...props} />,
+  blockquote: (props: MotionProps) => <MotionComponent as="blockquote" {...props} />,
+  section: (props: MotionProps) => <MotionComponent as="section" {...props} />,
+};
 
 export function AnimatePresence({ children }: { children: ReactNode }) {
   return <>{children}</>;
@@ -166,5 +177,4 @@ export function Reveal({
 
 export { useInView, useScroll, useSpring, useMotionValue, useAnimation } from "./motion-hooks";
 
-// Type export for compatibility
 export type Variants = Record<string, any>;
