@@ -36,6 +36,7 @@ import OgImageGenerator from "./og-image-generator";
 import VersionHistory from "./version-history";
 import CommandPalette from "./command-palette";
 import SkillSuggestions from "./skill-suggestions";
+import MultiPagePreview from "./multi-page-preview";
 import { usePortfolioStore } from "@/store/portfolio-store";
 import { THEMES, TEMPLATES, TONES, type TemplateId, type ThemeId, type ToneId } from "@/lib/atlas/types";
 
@@ -525,227 +526,41 @@ export default function LiveDemo() {
                   </div>
                 </div>
 
-                {/* Hero — editable */}
-                <div className="mb-5">
-                  <EditableText
-                    as="h3"
-                    value={heroHeadline}
-                    onChange={(v) => setField("heroHeadline", v)}
-                    context="hero headline"
-                    placeholder="Your headline appears here…"
-                    multiline
-                    className="font-serif leading-tight mb-2"
-                    style={{
-                      fontSize: fontSize * 1.7,
-                      color: previewFg,
-                      letterSpacing: "-0.025em",
-                      fontFamily: titleFont,
-                      textTransform: template === "brutalist" ? "uppercase" : "none",
-                      fontWeight: template === "brutalist" ? 500 : 400,
-                    }}
-                  />
-                  <EditableText
-                    as="p"
-                    value={heroSubhead}
-                    onChange={(v) => setField("heroSubhead", v)}
-                    context="hero subhead"
-                    placeholder="Supporting line…"
-                    multiline
-                    style={{
-                      fontSize: fontSize * 0.9,
-                      color: previewMuted,
-                      lineHeight: 1.5,
-                      fontFamily: bodyFont,
-                    }}
-                  />
-                </div>
+                {/* Multi-page preview */}
+                <MultiPagePreview
+                  previewBg={previewBg}
+                  previewFg={previewFg}
+                  previewMuted={previewMuted}
+                  previewBorder={previewBorder}
+                  theme={theme}
+                  radius={radius}
+                  fontSize={fontSize}
+                  titleFont={titleFont}
+                  bodyFont={bodyFont}
+                  template={template}
+                  dark={dark}
+                />
 
-                {/* About — editable */}
-                <div
-                  className="mb-5 p-3"
-                  style={{
-                    borderRadius: radius,
-                    background: dark ? "rgba(242, 239, 230, 0.02)" : "rgba(8, 7, 12, 0.02)",
-                    border: `1px solid ${previewBorder}`,
-                  }}
-                >
-                  <div className="label-mono mb-1.5" style={{ color: theme.primary }}>
-                    About
-                  </div>
-                  <EditableText
-                    as="p"
-                    value={about}
-                    onChange={(v) => setField("about", v)}
-                    context="about section"
-                    placeholder="Tell visitors who you are…"
-                    multiline
-                    style={{
-                      fontSize: fontSize * 0.85,
-                      color: previewMuted,
-                      lineHeight: 1.55,
-                      fontFamily: bodyFont,
-                    }}
-                  />
-                </div>
-
-                {/* Projects — editable + thumbnails + add/remove */}
-                <div className="mb-5">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="label-mono" style={{ color: theme.accent }}>
-                      Selected work
-                    </div>
-                    <button
-                      onClick={addProject}
-                      data-cursor="add"
-                      className="flex items-center gap-1 label-mono text-foreground/40 hover:text-accent transition-colors"
-                    >
-                      <Plus className="w-3 h-3" /> Add
-                    </button>
-                  </div>
-                  <div
-                    className={
-                      template === "grid"
-                        ? "grid grid-cols-2 gap-2"
-                        : "space-y-2"
-                    }
-                  >
-                    {projects.map((p, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.06 }}
-                        className="group/proj relative p-2.5"
-                        style={{
-                          borderRadius: Math.max(radius - 2, 0),
-                          background: dark ? "rgba(242, 239, 230, 0.015)" : "rgba(8, 7, 12, 0.015)",
-                          border: `1px solid ${previewBorder}`,
-                        }}
-                      >
-                        {/* Remove button */}
-                        <button
-                          onClick={() => removeProject(i)}
-                          data-cursor="remove"
-                          className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive/80 text-background flex items-center justify-center opacity-0 group-hover/proj:opacity-100 transition-opacity z-10"
-                          aria-label="Remove project"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-
-                        {/* Thumbnail */}
-                        {template !== "minimal" && template !== "brutalist" && (
-                          <div className="mb-2">
-                            <ProjectThumbnail
-                              project={p}
-                              onGenerate={(uri) => setProjectThumbnail(i, uri)}
-                              radius={Math.max(radius - 2, 0)}
-                              template={template}
-                            />
-                          </div>
-                        )}
-
-                        <div className="flex items-start gap-2">
-                          <div
-                            className="w-0.5 self-stretch rounded-full flex-shrink-0"
-                            style={{ background: theme.primary }}
-                          />
-                          <div className="flex-1 min-w-0">
-                            <EditableText
-                              as="div"
-                              value={p.name}
-                              onChange={(v) => updateProject(i, { name: v })}
-                              context="project name"
-                              placeholder="Project name"
-                              noAi
-                              className="font-serif text-base truncate"
-                              style={{
-                                color: previewFg,
-                                fontFamily: titleFont,
-                                textTransform: template === "brutalist" ? "uppercase" : "none",
-                              }}
-                            />
-                            <EditableText
-                              as="div"
-                              value={p.role}
-                              onChange={(v) => updateProject(i, { role: v })}
-                              context="project role"
-                              placeholder="Your role"
-                              noAi
-                              className="text-[11px] mt-0.5"
-                              style={{ color: previewMuted, fontFamily: bodyFont }}
-                            />
-                            <EditableText
-                              as="div"
-                              value={p.outcome}
-                              onChange={(v) => updateProject(i, { outcome: v })}
-                              context="project outcome"
-                              placeholder="Outcome (e.g. +34% activation)"
-                              multiline
-                              className="text-[11px] mt-1"
-                              style={{ color: previewMuted, fontFamily: bodyFont }}
-                            />
-                          </div>
-                        </div>
-                      </motion.div>
-                    ))}
-                    {projects.length === 0 && (
-                      <div className="text-center py-6 label-mono text-foreground/30">
-                        No projects yet. Click "Add" or describe your work in the chat.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Skills — editable */}
-                <div className="mb-5">
-                  <div className="label-mono mb-2" style={{ color: theme.primary }}>
-                    Skills
-                  </div>
+                {/* Skills editor (outside pages — always visible) */}
+                <div className="mt-5 pt-4 border-t" style={{ borderColor: previewBorder }}>
+                  <div className="label-mono mb-2" style={{ color: theme.primary }}>Skills</div>
                   <div className="flex flex-wrap gap-1.5 items-center">
                     {skills.map((s, i) => (
-                      <span
-                        key={i}
-                        className="group/skill relative px-2 py-0.5 text-[11px]"
-                        style={{
-                          borderRadius: Math.max(radius - 4, 0),
-                          background: `${theme.primary}1a`,
-                          color: previewFg,
-                          border: `1px solid ${theme.primary}33`,
-                          fontFamily: bodyFont,
-                        }}
-                      >
+                      <span key={i} className="group/skill relative px-2 py-0.5 text-[11px]" style={{ borderRadius: Math.max(radius - 4, 0), background: `${theme.primary}1a`, color: previewFg, border: `1px solid ${theme.primary}33`, fontFamily: bodyFont }}>
                         {s}
-                        <button
-                          onClick={() => removeSkill(i)}
-                          className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-destructive text-background flex items-center justify-center opacity-0 group-hover/skill:opacity-100 transition-opacity"
-                          aria-label="Remove skill"
-                        >
+                        <button onClick={() => removeSkill(i)} className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-destructive text-background flex items-center justify-center opacity-0 group-hover/skill:opacity-100 transition-opacity" aria-label="Remove skill">
                           <X className="w-2 h-2" />
                         </button>
                       </span>
                     ))}
                     <div className="flex items-center gap-1">
-                      <input
-                        value={newSkill}
-                        onChange={(e) => setNewSkill(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            handleAddSkill();
-                          }
-                        }}
-                        placeholder="+ add"
-                        className="bg-transparent text-[11px] outline-none w-16 placeholder:text-foreground/30"
-                        style={{ color: previewFg, fontFamily: bodyFont }}
-                      />
+                      <input value={newSkill} onChange={(e) => setNewSkill(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddSkill(); } }} placeholder="+ add" className="bg-transparent text-[11px] outline-none w-16 placeholder:text-foreground/30" style={{ color: previewFg, fontFamily: bodyFont }} />
                     </div>
                   </div>
+                  <SkillSuggestions />
                 </div>
 
-                {/* AI skill suggestions */}
-                <SkillSuggestions />
-
-                {/* Custom sections (F10) */}
+                {/* Custom sections */}
                 <SectionManager
                   dark={dark}
                   previewFg={previewFg}
@@ -757,21 +572,6 @@ export default function LiveDemo() {
                   bodyFont={bodyFont}
                 />
 
-                {/* CTA — editable */}
-                <EditableText
-                  as="div"
-                  value={cta}
-                  onChange={(v) => setField("cta", v)}
-                  context="call to action"
-                  placeholder="Your call to action…"
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium cursor-pointer hover:opacity-90 transition-opacity"
-                  style={{
-                    borderRadius: radius,
-                    background: theme.primary,
-                    color: theme.primary === "#F2EFE6" ? "#08070C" : "#F2EFE6",
-                    fontFamily: bodyFont,
-                  }}
-                />
               </div>
             </div>
           </Reveal>

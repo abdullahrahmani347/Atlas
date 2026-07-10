@@ -35,16 +35,23 @@ model Portfolio {
   heroHeadline  String  @default("")
   heroSubhead   String  @default("")
   about         String  @default("")
-  projects      String  @default("[]") // JSON: [{ name, role, outcome, thumbnail? }]
+  aboutLong     String  @default("")
+  philosophy    String  @default("")
+  process       String  @default("")
+  projects      String  @default("[]") // JSON: [{ name, role, outcome, thumbnail?, slug, caseStudy?, tags? }]
   skills        String  @default("[]") // JSON: string[]
-  sections      String  @default("[]") // JSON: [{ id, type, title, items: [{title, org, period, description}] }]
+  sections      String  @default("[]") // JSON: [{ id, type, title, items }]
   cta           String  @default("")
+  email         String  @default("")
+  location      String  @default("")
+  availability  String  @default("")
   // Presentation
-  template  String   @default("editorial") // editorial | grid | minimal | brutalist
-  theme     String   @default("vermillion") // vermillion | ink | indigo | teal | rose
+  template  String   @default("editorial")
+  theme     String   @default("vermillion")
   dark      Boolean  @default(true)
   radius    Int      @default(8)
   fontSize  Int      @default(16)
+  tone      String   @default("confident")
   // Publishing
   publishedSlug String?  @unique
   publishedAt   DateTime?

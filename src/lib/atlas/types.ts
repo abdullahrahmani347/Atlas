@@ -1,9 +1,25 @@
+// ---------- Project & Case Study ----------
+
+export interface CaseStudy {
+  problem: string;
+  role: string;
+  timeline: string;
+  process: string;
+  outcome: string;
+  reflection: string;
+}
+
 export interface PortfolioProject {
   name: string;
   role: string;
   outcome: string;
-  thumbnail?: string; // data URI or null
+  thumbnail?: string;
+  slug: string;
+  caseStudy?: CaseStudy;
+  tags?: string[];
 }
+
+// ---------- Sections ----------
 
 export interface CustomSection {
   id: string;
@@ -46,10 +62,27 @@ export const SECTION_TYPE_PLACEHOLDERS: Record<SectionType, { title: string; org
   custom: { title: "Section title", org: "Organization", description: "Description goes here." },
 };
 
+// ---------- Pages ----------
+
+export type PageId = "home" | "work" | "case-study" | "about" | "contact";
+
+export interface PageMeta {
+  id: PageId;
+  label: string;
+  navLabel: string;
+}
+
+export const PAGES: PageMeta[] = [
+  { id: "home", label: "Home", navLabel: "Home" },
+  { id: "work", label: "Selected Work", navLabel: "Work" },
+  { id: "about", label: "About", navLabel: "About" },
+  { id: "contact", label: "Contact", navLabel: "Contact" },
+];
+
+// ---------- Templates & Themes ----------
+
 export type TemplateId = "editorial" | "grid" | "minimal" | "brutalist";
-
 export type ThemeId = "vermillion" | "ink" | "indigo" | "teal" | "rose";
-
 export type ToneId = "confident" | "understated" | "bold" | "academic";
 
 export const TONES: { id: ToneId; name: string; description: string }[] = [
@@ -80,15 +113,23 @@ export const TEMPLATES: { id: TemplateId; name: string; description: string }[] 
   { id: "brutalist", name: "Brutalist", description: "Mono, sharp corners, high contrast, raw" },
 ];
 
+// ---------- Portfolio ----------
+
 export interface Portfolio {
   id: string;
   title: string;
   heroHeadline: string;
   heroSubhead: string;
   about: string;
+  aboutLong: string;       // Long-form bio for /about page
+  philosophy: string;      // Design philosophy for /about page
+  process: string;         // How I work for /about page
   projects: PortfolioProject[];
   skills: string[];
   cta: string;
+  email: string;           // Contact email for /contact page
+  location: string;        // Location for /contact page
+  availability: string;    // Availability status for /contact page
   sections: CustomSection[];
   template: TemplateId;
   theme: ThemeId;
@@ -96,6 +137,17 @@ export interface Portfolio {
   radius: number;
   fontSize: number;
   publishedSlug: string | null;
+  tone: ToneId;
   createdAt: string;
   updatedAt: string;
+}
+
+// ---------- Utilities ----------
+
+export function slugify(s: string): string {
+  return (s || "project")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 50);
 }

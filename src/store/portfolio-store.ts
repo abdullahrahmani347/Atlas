@@ -10,8 +10,9 @@ import type {
   TemplateId,
   ThemeId,
   ToneId,
+  PageId,
 } from "@/lib/atlas/types";
-import { SECTION_TYPE_PLACEHOLDERS } from "@/lib/atlas/types";
+import { SECTION_TYPE_PLACEHOLDERS, slugify } from "@/lib/atlas/types";
 
 interface PortfolioState {
   id: string | null;
@@ -19,9 +20,15 @@ interface PortfolioState {
   heroHeadline: string;
   heroSubhead: string;
   about: string;
+  aboutLong: string;
+  philosophy: string;
+  process: string;
   projects: PortfolioProject[];
   skills: string[];
   cta: string;
+  email: string;
+  location: string;
+  availability: string;
   sections: CustomSection[];
   template: TemplateId;
   theme: ThemeId;
@@ -30,6 +37,11 @@ interface PortfolioState {
   fontSize: number;
   publishedSlug: string | null;
   tone: ToneId;
+
+  // Preview page navigation
+  currentPage: PageId;
+  currentProjectSlug: string | null;
+  navigateTo: (page: PageId, projectSlug?: string) => void;
 
   dirty: boolean;
   saving: boolean;
@@ -75,9 +87,15 @@ const EMPTY_STATE = {
   heroHeadline: "",
   heroSubhead: "",
   about: "",
+  aboutLong: "",
+  philosophy: "",
+  process: "",
   projects: [] as PortfolioProject[],
   skills: [] as string[],
   cta: "",
+  email: "",
+  location: "",
+  availability: "",
   sections: [] as CustomSection[],
   template: "editorial" as TemplateId,
   theme: "vermillion" as ThemeId,
@@ -86,6 +104,8 @@ const EMPTY_STATE = {
   fontSize: 16,
   publishedSlug: null as string | null,
   tone: "confident" as ToneId,
+  currentPage: "home" as PageId,
+  currentProjectSlug: null as string | null,
   dirty: false,
   saving: false,
   publishing: false,
@@ -101,16 +121,26 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
 
   setField: (key, value) => set({ [key]: value, dirty: true } as any),
 
+  navigateTo: (page, projectSlug) =>
+    set({ currentPage: page, currentProjectSlug: projectSlug ?? null }),
+
   setFromParsed: (data) =>
     set((s) => ({
-      // Only reset content fields, preserve id/sections/publishedSlug/presentation unless explicitly provided
       heroHeadline: data.heroHeadline !== undefined ? data.heroHeadline : "",
       heroSubhead: data.heroSubhead !== undefined ? data.heroSubhead : "",
       about: data.about !== undefined ? data.about : "",
-      projects: data.projects !== undefined ? data.projects : [],
+      aboutLong: data.aboutLong !== undefined ? data.aboutLong : s.aboutLong,
+      philosophy: data.philosophy !== undefined ? data.philosophy : s.philosophy,
+      process: data.process !== undefined ? data.process : s.process,
+      email: data.email !== undefined ? data.email : s.email,
+      location: data.location !== undefined ? data.location : s.location,
+      availability: data.availability !== undefined ? data.availability : s.availability,
+      projects: data.projects !== undefined ? data.projects.map((p: PortfolioProject) => ({
+        ...p,
+        slug: p.slug || slugify(p.name),
+      })) : [],
       skills: data.skills !== undefined ? data.skills : [],
       cta: data.cta !== undefined ? data.cta : "",
-      // Preserve these unless explicitly overridden
       id: data.id !== undefined ? data.id : s.id,
       title: data.title !== undefined ? data.title : s.title,
       sections: data.sections !== undefined ? data.sections : s.sections,
@@ -121,6 +151,8 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       fontSize: data.fontSize !== undefined ? data.fontSize : s.fontSize,
       publishedSlug: data.publishedSlug !== undefined ? data.publishedSlug : s.publishedSlug,
       tone: data.tone !== undefined ? data.tone : s.tone,
+      currentPage: "home",
+      currentProjectSlug: null,
       dirty: true,
       saving: false,
     })),
@@ -128,7 +160,12 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   updateProject: (index, patch) =>
     set((s) => {
       const projects = [...s.projects];
-      projects[index] = { ...projects[index], ...patch };
+      const updated = { ...projects[index], ...patch };
+      // Update slug if name changed and slug wasn't explicitly provided
+      if (patch.name && !patch.slug) {
+        updated.slug = slugify(patch.name);
+      }
+      projects[index] = updated;
       return { projects, dirty: true };
     }),
 
@@ -136,7 +173,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
     set((s) => ({
       projects: [
         ...s.projects,
-        { name: "New project", role: "Your role", outcome: "", thumbnail: undefined },
+        { name: "New project", role: "Your role", outcome: "", thumbnail: undefined, slug: slugify(`new-project-${s.projects.length + 1}`) },
       ],
       dirty: true,
     })),
@@ -330,20 +367,12 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: s.title,
-          heroHeadline: s.heroHeadline,
-          heroSubhead: s.heroSubhead,
-          about: s.about,
-          projects: s.projects,
-          skills: s.skills,
-          sections: s.sections,
-          cta: s.cta,
-          template: s.template,
-          theme: s.theme,
-          dark: s.dark,
-          radius: s.radius,
-          fontSize: s.fontSize,
-          publishedSlug: s.publishedSlug,
+          title: s.title, heroHeadline: s.heroHeadline, heroSubhead: s.heroSubhead,
+          about: s.about, aboutLong: s.aboutLong, philosophy: s.philosophy, process: s.process,
+          projects: s.projects, skills: s.skills, sections: s.sections, cta: s.cta,
+          email: s.email, location: s.location, availability: s.availability,
+          template: s.template, theme: s.theme, dark: s.dark, radius: s.radius,
+          fontSize: s.fontSize, publishedSlug: s.publishedSlug, tone: s.tone,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -378,20 +407,12 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: s.title,
-          heroHeadline: s.heroHeadline,
-          heroSubhead: s.heroSubhead,
-          about: s.about,
-          projects: s.projects,
-          skills: s.skills,
-          sections: s.sections,
-          cta: s.cta,
-          template: s.template,
-          theme: s.theme,
-          dark: s.dark,
-          radius: s.radius,
-          fontSize: s.fontSize,
-          publishedSlug: s.publishedSlug,
+          title: s.title, heroHeadline: s.heroHeadline, heroSubhead: s.heroSubhead,
+          about: s.about, aboutLong: s.aboutLong, philosophy: s.philosophy, process: s.process,
+          projects: s.projects, skills: s.skills, sections: s.sections, cta: s.cta,
+          email: s.email, location: s.location, availability: s.availability,
+          template: s.template, theme: s.theme, dark: s.dark, radius: s.radius,
+          fontSize: s.fontSize, publishedSlug: s.publishedSlug, tone: s.tone,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -434,16 +455,28 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           heroHeadline: p.heroHeadline,
           heroSubhead: p.heroSubhead,
           about: p.about,
-          projects: p.projects,
+          aboutLong: p.aboutLong || "",
+          philosophy: p.philosophy || "",
+          process: p.process || "",
+          projects: (p.projects || []).map((proj: PortfolioProject) => ({
+            ...proj,
+            slug: proj.slug || slugify(proj.name),
+          })),
           skills: p.skills,
           sections: p.sections,
           cta: p.cta,
+          email: p.email || "",
+          location: p.location || "",
+          availability: p.availability || "",
           template: p.template,
           theme: p.theme,
           dark: p.dark,
           radius: p.radius,
           fontSize: p.fontSize,
           publishedSlug: p.publishedSlug,
+          tone: p.tone || "confident",
+          currentPage: "home",
+          currentProjectSlug: null,
           dirty: false,
           saving: false,
         });
