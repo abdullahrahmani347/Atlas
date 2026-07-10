@@ -147,6 +147,14 @@ export const PAGES: PageMeta[] = [
 export type TemplateId = "editorial" | "grid" | "minimal" | "brutalist";
 export type ThemeId = "vermillion" | "ink" | "indigo" | "teal" | "rose";
 export type ToneId = "confident" | "understated" | "bold" | "academic";
+export type HeroStyle = "editorial" | "showcase" | "split" | "typewriter";
+
+export const HERO_STYLES: { id: HeroStyle; name: string; description: string }[] = [
+  { id: "editorial", name: "Editorial", description: "Large serif headline, asymmetric, minimal" },
+  { id: "showcase", name: "Showcase", description: "Headline + featured project visual" },
+  { id: "split", name: "Split", description: "Headline left, avatar/visual right" },
+  { id: "typewriter", name: "Typewriter", description: "Headline types in character by character" },
+];
 
 export const TONES: { id: ToneId; name: string; description: string }[] = [
   { id: "confident", name: "Confident", description: "Direct, first-person, no hedging" },

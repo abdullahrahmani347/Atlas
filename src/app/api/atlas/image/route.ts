@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 interface ImageRequest {
   prompt: string;
+  style?: "default" | "mesh" | "geometric" | "typographic" | "minimal";
 }
 
 /**
@@ -18,7 +19,7 @@ interface ImageRequest {
  */
 export async function POST(req: NextRequest) {
   try {
-    const { prompt } = (await req.json()) as ImageRequest;
+    const { prompt, style = "default" } = (await req.json()) as ImageRequest;
 
     if (!prompt) {
       return NextResponse.json({ error: "prompt is required" }, { status: 400 });
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
 
     const seed = hashString(prompt);
     const context = analyzeContext(prompt);
-    const svg = generateSvg(seed, context);
+    const svg = generateSvg(seed, context, style);
     const dataUri = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
     return NextResponse.json({ dataUri });
@@ -88,7 +89,7 @@ function analyzeContext(prompt: string): ProjectContext {
 
 // ---------- SVG generation ----------
 
-function generateSvg(seed: number, context: ProjectContext): string {
+function generateSvg(seed: number, context: ProjectContext, style: string = "default"): string {
   const patterns: Record<ProjectContext["domain"], (seed: number, ctx: ProjectContext) => string> = {
     design: generateDesignPattern,
     engineering: generateEngineeringPattern,

@@ -10,6 +10,7 @@ import type {
   TemplateId,
   ThemeId,
   ToneId,
+  HeroStyle,
   PageId,
 } from "@/lib/atlas/types";
 import { SECTION_TYPE_PLACEHOLDERS, slugify } from "@/lib/atlas/types";
@@ -37,6 +38,7 @@ interface PortfolioState {
   fontSize: number;
   publishedSlug: string | null;
   tone: ToneId;
+  heroStyle: HeroStyle;
 
   // Preview page navigation
   currentPage: PageId;
@@ -104,6 +106,7 @@ const EMPTY_STATE = {
   fontSize: 16,
   publishedSlug: null as string | null,
   tone: "confident" as ToneId,
+  heroStyle: "editorial" as HeroStyle,
   currentPage: "home" as PageId,
   currentProjectSlug: null as string | null,
   dirty: false,
@@ -151,6 +154,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       fontSize: data.fontSize !== undefined ? data.fontSize : s.fontSize,
       publishedSlug: data.publishedSlug !== undefined ? data.publishedSlug : s.publishedSlug,
       tone: data.tone !== undefined ? data.tone : s.tone,
+      heroStyle: data.heroStyle !== undefined ? data.heroStyle : s.heroStyle,
       currentPage: "home",
       currentProjectSlug: null,
       dirty: true,
@@ -392,7 +396,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           projects: s.projects, skills: s.skills, sections: s.sections, cta: s.cta,
           email: s.email, location: s.location, availability: s.availability,
           template: s.template, theme: s.theme, dark: s.dark, radius: s.radius,
-          fontSize: s.fontSize, publishedSlug: s.publishedSlug, tone: s.tone,
+          fontSize: s.fontSize, publishedSlug: s.publishedSlug, tone: s.tone, heroStyle: s.heroStyle,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -432,7 +436,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           projects: s.projects, skills: s.skills, sections: s.sections, cta: s.cta,
           email: s.email, location: s.location, availability: s.availability,
           template: s.template, theme: s.theme, dark: s.dark, radius: s.radius,
-          fontSize: s.fontSize, publishedSlug: s.publishedSlug, tone: s.tone,
+          fontSize: s.fontSize, publishedSlug: s.publishedSlug, tone: s.tone, heroStyle: s.heroStyle,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -495,6 +499,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
           fontSize: p.fontSize,
           publishedSlug: p.publishedSlug,
           tone: p.tone || "confident",
+          heroStyle: p.heroStyle || "editorial",
           currentPage: "home",
           currentProjectSlug: null,
           dirty: false,

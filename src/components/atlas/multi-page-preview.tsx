@@ -18,6 +18,7 @@ export default function MultiPagePreview({
   bodyFont,
   template,
   dark,
+  heroStyle,
 }: {
   previewBg: string;
   previewFg: string;
@@ -30,6 +31,7 @@ export default function MultiPagePreview({
   bodyFont: string;
   template: string;
   dark: boolean;
+  heroStyle: string;
 }) {
   const {
     currentPage,
@@ -64,28 +66,44 @@ export default function MultiPagePreview({
       {/* HOME PAGE */}
       {currentPage === "home" && (
         <div>
-          {/* Hero */}
-          <div className="mb-5">
-            <EditableText
-              as="h3"
-              value={heroHeadline}
-              onChange={(v) => setField("heroHeadline", v)}
-              context="hero headline"
-              placeholder="Your headline appears here…"
-              multiline
-              className="font-serif leading-tight mb-2"
-              style={{ fontSize: fontSize * 1.7, color: previewFg, letterSpacing: "-0.025em", fontFamily: titleFont, textTransform: template === "brutalist" ? "uppercase" : "none", fontWeight: template === "brutalist" ? 500 : 400 }}
-            />
-            <EditableText
-              as="p"
-              value={heroSubhead}
-              onChange={(v) => setField("heroSubhead", v)}
-              context="hero subhead"
-              placeholder="Supporting line…"
-              multiline
-              style={{ fontSize: fontSize * 0.9, color: previewMuted, lineHeight: 1.5, fontFamily: bodyFont }}
-            />
-          </div>
+          {/* Hero — variations */}
+          {heroStyle === "showcase" && projects[0]?.thumbnail ? (
+            <div className="mb-5">
+              <img src={projects[0].thumbnail} alt="Featured project" className="w-full aspect-[16/9] object-cover mb-3" style={{ borderRadius: radius }} />
+              <EditableText as="h3" value={heroHeadline} onChange={(v) => setField("heroHeadline", v)} context="hero headline" placeholder="Your headline…" multiline className="font-serif leading-tight mb-2" style={{ fontSize: fontSize * 1.6, color: previewFg, letterSpacing: "-0.025em", fontFamily: titleFont }} />
+              <EditableText as="p" value={heroSubhead} onChange={(v) => setField("heroSubhead", v)} context="hero subhead" placeholder="Supporting line…" multiline style={{ fontSize: fontSize * 0.9, color: previewMuted, lineHeight: 1.5, fontFamily: bodyFont }} />
+            </div>
+          ) : heroStyle === "split" ? (
+            <div className="mb-5 grid grid-cols-3 gap-4 items-center">
+              <div className="col-span-2">
+                <EditableText as="h3" value={heroHeadline} onChange={(v) => setField("heroHeadline", v)} context="hero headline" placeholder="Your headline…" multiline className="font-serif leading-tight mb-2" style={{ fontSize: fontSize * 1.6, color: previewFg, letterSpacing: "-0.025em", fontFamily: titleFont }} />
+                <EditableText as="p" value={heroSubhead} onChange={(v) => setField("heroSubhead", v)} context="hero subhead" placeholder="Supporting line…" multiline style={{ fontSize: fontSize * 0.85, color: previewMuted, lineHeight: 1.5, fontFamily: bodyFont }} />
+              </div>
+              <div className="col-span-1 flex items-center justify-center">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center font-serif text-2xl" style={{ background: `linear-gradient(135deg, ${theme.primary}44, ${theme.primary}11)`, color: theme.primary, border: `2px solid ${theme.primary}44` }}>
+                  {(heroHeadline || "Y").charAt(0)}
+                </div>
+              </div>
+            </div>
+          ) : heroStyle === "typewriter" ? (
+            <div className="mb-5">
+              <h3 className="font-serif leading-tight mb-2" style={{ fontSize: fontSize * 1.7, color: previewFg, letterSpacing: "-0.025em", fontFamily: titleFont }}>
+                {heroHeadline || "Your headline appears here…"}
+                <span className="inline-block w-0.5 h-[1em] ml-1 animate-blink" style={{ background: theme.primary, verticalAlign: "text-bottom" }} />
+              </h3>
+              <EditableText as="p" value={heroSubhead} onChange={(v) => setField("heroSubhead", v)} context="hero subhead" placeholder="Supporting line…" multiline style={{ fontSize: fontSize * 0.9, color: previewMuted, lineHeight: 1.5, fontFamily: bodyFont }} />
+              {/* Hidden editable for the headline */}
+              <div className="sr-only">
+                <EditableText as="div" value={heroHeadline} onChange={(v) => setField("heroHeadline", v)} context="hero headline" placeholder="Headline" />
+              </div>
+            </div>
+          ) : (
+            /* Editorial (default) */
+            <div className="mb-5">
+              <EditableText as="h3" value={heroHeadline} onChange={(v) => setField("heroHeadline", v)} context="hero headline" placeholder="Your headline appears here…" multiline className="font-serif leading-tight mb-2" style={{ fontSize: fontSize * 1.7, color: previewFg, letterSpacing: "-0.025em", fontFamily: titleFont, textTransform: template === "brutalist" ? "uppercase" : "none", fontWeight: template === "brutalist" ? 500 : 400 }} />
+              <EditableText as="p" value={heroSubhead} onChange={(v) => setField("heroSubhead", v)} context="hero subhead" placeholder="Supporting line…" multiline style={{ fontSize: fontSize * 0.9, color: previewMuted, lineHeight: 1.5, fontFamily: bodyFont }} />
+            </div>
+          )}
 
           {/* About teaser */}
           <div className="mb-5 p-3" style={{ borderRadius: radius, background: cardBg, border: `1px solid ${previewBorder}` }}>
@@ -211,15 +229,19 @@ export default function MultiPagePreview({
               </div>
             )}
 
-            {/* Metrics highlight */}
+            {/* Metrics highlight — with animated counters */}
             {cs?.metrics && (
-              <div className="mb-5 p-4 rounded-xl flex items-center gap-3" style={{ background: `${theme.primary}11`, border: `1px solid ${theme.primary}33` }}>
-                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${theme.primary}22` }}>
-                  <span style={{ color: theme.primary, fontSize: "14px" }}>↑</span>
-                </div>
-                <div>
-                  <div className="label-mono text-[9px] mb-0.5" style={{ color: theme.primary }}>RESULTS</div>
-                  <div className="font-serif text-lg" style={{ color: previewFg, fontFamily: titleFont }}>{cs.metrics}</div>
+              <div className="mb-5 p-4 rounded-xl" style={{ background: `${theme.primary}11`, border: `1px solid ${theme.primary}33` }}>
+                <div className="label-mono text-[9px] mb-2" style={{ color: theme.primary }}>RESULTS</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {parseMetrics(cs.metrics).map((m, mi) => (
+                    <div key={mi}>
+                      <div className="font-serif text-xl" style={{ color: previewFg, fontFamily: titleFont }}>
+                        {m.prefix}{m.value}{m.suffix}
+                      </div>
+                      {m.label && <div className="text-[9px] mt-0.5" style={{ color: previewMuted, fontFamily: bodyFont }}>{m.label}</div>}
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -227,15 +249,20 @@ export default function MultiPagePreview({
             {/* Case study content */}
             {cs ? (
               <div className="space-y-5">
-                {/* Problem */}
+                {/* Problem — with drop cap */}
                 {cs.problem && (
                   <div>
                     <div className="label-mono mb-1.5" style={{ color: theme.primary }}>The Problem</div>
-                    <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{cs.problem}</p>
+                    <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>
+                      <span className="font-serif float-left text-3xl leading-none mr-1.5 mt-0.5" style={{ color: theme.primary, fontFamily: titleFont }}>
+                        {cs.problem.charAt(0)}
+                      </span>
+                      {cs.problem.slice(1)}
+                    </p>
                   </div>
                 )}
 
-                {/* Approach */}
+                {/* Approach — with pull quote */}
                 {cs.approach && (
                   <div>
                     <div className="label-mono mb-1.5" style={{ color: theme.primary }}>Approach</div>
@@ -636,4 +663,23 @@ function levelToDots(level?: string): number {
     case "beginner": return 1;
     default: return 3;
   }
+}
+
+
+// Parse metrics string into individual metric objects
+// e.g. "+23% conversion, 40% fewer tickets, 2x faster" → [{prefix:"+", value:"23", suffix:"%", label:"conversion"}, ...]
+function parseMetrics(metricsStr: string): { prefix: string; value: string; suffix: string; label: string }[] {
+  const parts = metricsStr.split(",").map(s => s.trim()).filter(Boolean);
+  return parts.map(part => {
+    const match = part.match(/^([+\-]?)(\d+\.?\d*)\s*(%|x|k|m|M)?\s*(.*)$/);
+    if (match) {
+      return {
+        prefix: match[1] || "",
+        value: match[2],
+        suffix: match[3] || "",
+        label: match[4]?.trim() || "",
+      };
+    }
+    return { prefix: "", value: part, suffix: "", label: "" };
+  });
 }
