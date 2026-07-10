@@ -31,8 +31,13 @@ import ExportButton from "./export-button";
 import PublishButton from "./publish-button";
 import GuidedOnboarding from "./guided-onboarding";
 import SectionManager from "./section-manager";
+import AnalyticsPill from "./analytics-pill";
+import OgImageGenerator from "./og-image-generator";
+import VersionHistory from "./version-history";
+import CommandPalette from "./command-palette";
+import SkillSuggestions from "./skill-suggestions";
 import { usePortfolioStore } from "@/store/portfolio-store";
-import { THEMES, TEMPLATES, type TemplateId, type ThemeId } from "@/lib/atlas/types";
+import { THEMES, TEMPLATES, TONES, type TemplateId, type ThemeId, type ToneId } from "@/lib/atlas/types";
 
 interface Msg {
   role: "user" | "assistant";
@@ -73,6 +78,7 @@ export default function LiveDemo() {
     sections,
     template,
     theme: themeId,
+    tone,
     dark,
     radius,
     fontSize,
@@ -126,7 +132,7 @@ export default function LiveDemo() {
         const res = await fetch("/api/atlas/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: next }),
+          body: JSON.stringify({ messages: next, tone }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -159,7 +165,7 @@ export default function LiveDemo() {
         setGeneratingPreview(false);
       }
     },
-    [loading, messages, toast, setFromParsed]
+    [loading, messages, toast, setFromParsed, tone]
   );
 
   const handleSave = async () => {
@@ -354,6 +360,27 @@ export default function LiveDemo() {
             <div className="flex flex-col gap-4">
               {/* Controls — templates + themes + save + export */}
               <div className="glass-strong rounded-2xl p-4 sm:p-5">
+                {/* Tone presets */}
+                <div className="mb-4">
+                  <div className="label-mono text-foreground/40 mb-2">Tone</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {TONES.map((t) => (
+                      <button
+                        key={t.id}
+                        onClick={() => setField("tone", t.id as ToneId)}
+                        title={t.description}
+                        className={`px-2.5 py-1 rounded-full text-xs transition-all border ${
+                          t.id === tone
+                            ? "border-accent/40 bg-accent/[0.08] text-foreground"
+                            : "border-transparent text-foreground/50 hover:text-foreground hover:bg-foreground/[0.04]"
+                        }`}
+                      >
+                        {t.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Templates */}
                 <div className="mb-4">
                   <div className="label-mono text-foreground/40 mb-2">Template</div>
@@ -418,7 +445,7 @@ export default function LiveDemo() {
                   </div>
                 </div>
 
-                {/* Actions: Save, Export, Light/Dark, Reset */}
+                {/* Actions: Save, Export, Publish, OG, History, Light/Dark, Reset */}
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     size="sm"
@@ -432,6 +459,8 @@ export default function LiveDemo() {
                   </Button>
                   <ExportButton />
                   <PublishButton />
+                  <OgImageGenerator />
+                  <VersionHistory />
                   <Button
                     size="sm"
                     variant="outline"
@@ -483,9 +512,12 @@ export default function LiveDemo() {
                 </AnimatePresence>
 
                 <div className="flex items-center justify-between mb-5">
-                  <span className="label-mono" style={{ color: theme.primary }}>
-                    {heroHeadline ? `live · ${template}` : "awaiting your input"}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="label-mono" style={{ color: theme.primary }}>
+                      {heroHeadline ? `live · ${template}` : "awaiting your input"}
+                    </span>
+                    <AnalyticsPill />
+                  </div>
                   <div className="flex gap-1">
                     <span className="w-2 h-2 rounded-full" style={{ background: "#E5484D66" }} />
                     <span className="w-2 h-2 rounded-full" style={{ background: "#FFB80066" }} />
@@ -710,6 +742,9 @@ export default function LiveDemo() {
                   </div>
                 </div>
 
+                {/* AI skill suggestions */}
+                <SkillSuggestions />
+
                 {/* Custom sections (F10) */}
                 <SectionManager
                   dark={dark}
@@ -756,6 +791,9 @@ export default function LiveDemo() {
           />
         )}
       </AnimatePresence>
+
+      {/* Command palette (F20) */}
+      <CommandPalette />
     </section>
   );
 }

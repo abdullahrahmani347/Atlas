@@ -12,7 +12,15 @@ interface ChatMessage {
 interface AtlasChatRequest {
   messages: ChatMessage[];
   persona?: string;
+  tone?: string;
 }
+
+const TONE_INSTRUCTIONS: Record<string, string> = {
+  confident: "\n\nTONE: Confident. Direct, first-person, no hedging words like 'I helped' or 'I worked on' — say what you did and what happened.",
+  understated: "\n\nTONE: Understated. Fewer adjectives. Let the facts do the work. No buzzwords. Precise and measured.",
+  bold: "\n\nTONE: Bold. Shorter sentences. Stronger verbs. One idea per sentence. End on the outcome, not the process.",
+  academic: "\n\nTONE: Academic. Measured, contextual, evidence-led. Acknowledge constraints and tradeoffs where relevant.",
+};
 
 const ATLAS_SYSTEM_PROMPT = `You are Atlas — an AI portfolio architect embedded inside the Atlas platform demo. You help visitors describe themselves, then you draft real, ready-to-paste portfolio content.
 
@@ -54,10 +62,11 @@ export async function POST(req: NextRequest) {
     const zai = await ZAI.create();
 
     const systemContent =
-      persona === "concise"
+      (persona === "concise"
         ? ATLAS_SYSTEM_PROMPT +
           "\n\nEXTRA: Be even more terse. Reply in under 80 words unless generating portfolio content."
-        : ATLAS_SYSTEM_PROMPT;
+        : ATLAS_SYSTEM_PROMPT
+      ) + (body.tone ? (TONE_INSTRUCTIONS[body.tone] || "") : "");
 
     const completion = await zai.chat.completions.create({
       messages: [

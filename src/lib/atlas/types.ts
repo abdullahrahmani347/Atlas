@@ -50,6 +50,15 @@ export type TemplateId = "editorial" | "grid" | "minimal" | "brutalist";
 
 export type ThemeId = "vermillion" | "ink" | "indigo" | "teal" | "rose";
 
+export type ToneId = "confident" | "understated" | "bold" | "academic";
+
+export const TONES: { id: ToneId; name: string; description: string }[] = [
+  { id: "confident", name: "Confident", description: "Direct, first-person, no hedging" },
+  { id: "understated", name: "Understated", description: "Precise, few adjectives, facts do the work" },
+  { id: "bold", name: "Bold", description: "Short sentences, strong verbs, end on outcome" },
+  { id: "academic", name: "Academic", description: "Measured, contextual, evidence-led" },
+];
+
 export interface PortfolioTheme {
   name: string;
   primary: string;

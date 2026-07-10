@@ -9,6 +9,7 @@ import type {
   SectionItem,
   TemplateId,
   ThemeId,
+  ToneId,
 } from "@/lib/atlas/types";
 import { SECTION_TYPE_PLACEHOLDERS } from "@/lib/atlas/types";
 
@@ -28,6 +29,7 @@ interface PortfolioState {
   radius: number;
   fontSize: number;
   publishedSlug: string | null;
+  tone: ToneId;
 
   dirty: boolean;
   saving: boolean;
@@ -83,6 +85,7 @@ const EMPTY_STATE = {
   radius: 8,
   fontSize: 16,
   publishedSlug: null as string | null,
+  tone: "confident" as ToneId,
   dirty: false,
   saving: false,
   publishing: false,
@@ -117,6 +120,7 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       radius: data.radius !== undefined ? data.radius : s.radius,
       fontSize: data.fontSize !== undefined ? data.fontSize : s.fontSize,
       publishedSlug: data.publishedSlug !== undefined ? data.publishedSlug : s.publishedSlug,
+      tone: data.tone !== undefined ? data.tone : s.tone,
       dirty: true,
       saving: false,
     })),
