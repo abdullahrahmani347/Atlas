@@ -3,6 +3,7 @@ import ZAI from "z-ai-web-dev-sdk";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 120; // Allow up to 2 minutes for image generation
 
 interface ImageRequest {
   prompt: string;
@@ -11,6 +12,7 @@ interface ImageRequest {
 /**
  * Generates an abstract thumbnail for a portfolio project.
  * Returns base64 PNG data URI.
+ * Note: This can take 30-60 seconds — the AI image model is slow.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -36,7 +38,10 @@ export async function POST(req: NextRequest) {
     const base64 = response.data?.[0]?.base64;
 
     if (!base64) {
-      throw new Error("No image data returned");
+      return NextResponse.json(
+        { error: "No image data returned", detail: "The model returned an empty response." },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({
@@ -46,8 +51,8 @@ export async function POST(req: NextRequest) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[atlas/image] error:", message);
     return NextResponse.json(
-      { error: "Image generation failed", detail: message, dataUri: null },
-      { status: 200 }
+      { error: "Image generation failed", detail: message },
+      { status: 500 }
     );
   }
 }

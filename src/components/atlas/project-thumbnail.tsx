@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef } from "react";
 import { ImageIcon, Loader2, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -19,22 +18,46 @@ export default function ProjectThumbnail({
   template,
 }: ProjectThumbnailProps) {
   const [loading, setLoading] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { toast } = useToast();
 
   const generate = async () => {
     setLoading(true);
+    setElapsed(0);
+
+    // Show elapsed time so the user knows it's working
+    timerRef.current = setInterval(() => {
+      setElapsed((s) => s + 1);
+    }, 1000);
+
     try {
       // Build a meaningful prompt, falling back to a generic one if fields are empty
-      const parts = [project.name, project.role, project.outcome].filter((s) => s && s.trim() && !s.startsWith("New project") && !s.startsWith("Your role"));
-      const prompt = parts.length > 0
-        ? parts.join(". ")
-        : "abstract creative work, design, technology, innovation";
+      const parts = [project.name, project.role, project.outcome].filter(
+        (s) => s && s.trim() && !s.startsWith("New project") && !s.startsWith("Your role")
+      );
+      const prompt =
+        parts.length > 0
+          ? parts.join(". ")
+          : "abstract creative work, design, technology, innovation";
+
+      // Use AbortController with a 90-second timeout (image generation can take 30-60s)
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 90000);
+
       const res = await fetch("/api/atlas/image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
+        signal: controller.signal,
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      clearTimeout(timeout);
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || `HTTP ${res.status}`);
+      }
+
       const data = await res.json();
       if (data.dataUri) {
         onGenerate(data.dataUri);
@@ -43,20 +66,26 @@ export default function ProjectThumbnail({
           description: "AI image applied to this project.",
         });
       } else {
-        toast({
-          title: "Image generation failed",
-          description: data.detail || "Try again.",
-          variant: "destructive",
-        });
+        throw new Error(data.detail || "No image data returned");
       }
     } catch (err) {
+      const isAbort = err instanceof Error && err.name === "AbortError";
       toast({
         title: "Image generation failed",
-        description: "Network error. Try again.",
+        description: isAbort
+          ? "Timed out after 90s. The model is slow — try again."
+          : err instanceof Error
+          ? err.message
+          : "Network error. Try again.",
         variant: "destructive",
       });
     } finally {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
       setLoading(false);
+      setElapsed(0);
     }
   };
 
@@ -84,7 +113,12 @@ export default function ProjectThumbnail({
           aria-label="Regenerate thumbnail"
         >
           {loading ? (
-            <Loader2 className="w-5 h-5 animate-spin text-accent" />
+            <div className="flex flex-col items-center gap-1">
+              <Loader2 className="w-5 h-5 animate-spin text-accent" />
+              {elapsed > 0 && (
+                <span className="label-mono text-foreground/50 text-[10px]">{elapsed}s</span>
+              )}
+            </div>
           ) : (
             <div className="flex items-center gap-1.5 text-xs text-foreground">
               <RefreshCw className="w-3.5 h-3.5" />
@@ -108,7 +142,14 @@ export default function ProjectThumbnail({
       {loading ? (
         <>
           <Loader2 className="w-5 h-5 animate-spin text-accent" />
-          <span className="label-mono text-foreground/40">generating…</span>
+          <span className="label-mono text-foreground/40">
+            generating{elapsed > 0 ? ` · ${elapsed}s` : "…"}
+          </span>
+          {elapsed > 15 && (
+            <span className="label-mono text-foreground/25 text-[9px]">
+              AI model is slow — this can take 30-60s
+            </span>
+          )}
         </>
       ) : (
         <>
