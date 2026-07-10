@@ -174,6 +174,7 @@ export default function MultiPagePreview({
         const project = projects.find((p) => p.slug === currentProjectSlug) || projects[0];
         if (!project) return <div className="text-center py-8 label-mono text-foreground/30">Project not found.</div>;
         const idx = projects.indexOf(project);
+        const cs = project.caseStudy;
         return (
           <div>
             {/* Breadcrumb */}
@@ -202,39 +203,121 @@ export default function MultiPagePreview({
               <EditableText as="span" value={project.outcome} onChange={(v) => updateProject(idx, { outcome: v })} context="outcome" placeholder="Outcome" noAi multiline />
             </div>
 
-            {/* Thumbnail */}
+            {/* Cover image */}
             {template !== "minimal" && template !== "brutalist" && (
-              <div className="mb-4">
+              <div className="mb-5">
                 <ProjectThumbnail project={project} onGenerate={(uri) => setProjectThumbnail(idx, uri)} radius={radius} template={template} />
               </div>
             )}
 
+            {/* Metrics highlight */}
+            {cs?.metrics && (
+              <div className="mb-5 p-4 rounded-xl flex items-center gap-3" style={{ background: `${theme.primary}11`, border: `1px solid ${theme.primary}33` }}>
+                <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${theme.primary}22` }}>
+                  <span style={{ color: theme.primary, fontSize: "14px" }}>↑</span>
+                </div>
+                <div>
+                  <div className="label-mono text-[9px] mb-0.5" style={{ color: theme.primary }}>RESULTS</div>
+                  <div className="font-serif text-lg" style={{ color: previewFg, fontFamily: titleFont }}>{cs.metrics}</div>
+                </div>
+              </div>
+            )}
+
             {/* Case study content */}
-            {project.caseStudy ? (
-              <div className="space-y-4">
-                {project.caseStudy.problem && (
-              <div>
-                <div className="label-mono mb-1" style={{ color: theme.primary }}>Problem</div>
-                <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{project.caseStudy.problem}</p>
-              </div>
+            {cs ? (
+              <div className="space-y-5">
+                {/* Problem */}
+                {cs.problem && (
+                  <div>
+                    <div className="label-mono mb-1.5" style={{ color: theme.primary }}>The Problem</div>
+                    <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{cs.problem}</p>
+                  </div>
                 )}
-                {project.caseStudy.process && (
-              <div>
-                <div className="label-mono mb-1" style={{ color: theme.primary }}>Process</div>
-                <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{project.caseStudy.process}</p>
-              </div>
+
+                {/* Approach */}
+                {cs.approach && (
+                  <div>
+                    <div className="label-mono mb-1.5" style={{ color: theme.primary }}>Approach</div>
+                    <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{cs.approach}</p>
+                  </div>
                 )}
-                {project.caseStudy.outcome && (
-              <div>
-                <div className="label-mono mb-1" style={{ color: theme.primary }}>Outcome</div>
-                <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{project.caseStudy.outcome}</p>
-              </div>
+
+                {/* Key decisions */}
+                {cs.keyDecisions && cs.keyDecisions.length > 0 && (
+                  <div>
+                    <div className="label-mono mb-2" style={{ color: theme.primary }}>Key Decisions</div>
+                    <div className="space-y-2">
+                      {cs.keyDecisions.map((dec, di) => (
+                        <div key={dec.id || di} className="p-3 rounded-lg" style={{ background: cardBg, border: `1px solid ${previewBorder}` }}>
+                          <div className="text-sm font-medium mb-1" style={{ color: previewFg, fontFamily: bodyFont }}>{dec.decision}</div>
+                          <div className="text-[11px] leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{dec.rationale}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
-                {project.caseStudy.reflection && (
-              <div>
-                <div className="label-mono mb-1" style={{ color: theme.primary }}>Reflection</div>
-                <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{project.caseStudy.reflection}</p>
-              </div>
+
+                {/* Gallery placeholder */}
+                {(!cs.gallery || cs.gallery.length === 0) && cs.approach && (
+                  <div>
+                    <div className="label-mono mb-2" style={{ color: theme.primary }}>Gallery</div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[0, 1, 2].map((gi) => (
+                        <div key={gi} className="aspect-[4/3] rounded-lg flex items-center justify-center" style={{ background: cardBg, border: `1px dashed ${previewBorder}` }}>
+                          <span className="label-mono text-[8px]" style={{ color: previewMuted, opacity: 0.4 }}>
+                            {["Process", "Wireframe", "Final"][gi]}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Gallery images (if generated) */}
+                {cs.gallery && cs.gallery.length > 0 && (
+                  <div>
+                    <div className="label-mono mb-2" style={{ color: theme.primary }}>Gallery</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {cs.gallery.map((img) => (
+                        <div key={img.id}>
+                          {img.dataUri ? (
+                            <img src={img.dataUri} alt={img.caption} className="w-full aspect-[4/3] object-cover" style={{ borderRadius: Math.max(radius - 2, 0) }} />
+                          ) : (
+                            <div className="w-full aspect-[4/3] rounded-lg flex items-center justify-center" style={{ background: cardBg, border: `1px dashed ${previewBorder}` }}>
+                              <span className="label-mono text-[8px]" style={{ color: previewMuted, opacity: 0.4 }}>{img.type}</span>
+                            </div>
+                          )}
+                          <div className="text-[9px] mt-1 text-center" style={{ color: previewMuted }}>{img.caption}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Outcome */}
+                {cs.outcome && (
+                  <div>
+                    <div className="label-mono mb-1.5" style={{ color: theme.primary }}>Outcome</div>
+                    <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{cs.outcome}</p>
+                  </div>
+                )}
+
+                {/* Reflection */}
+                {cs.reflection && (
+                  <div>
+                    <div className="label-mono mb-1.5" style={{ color: theme.primary }}>What I Learned</div>
+                    <p className="text-sm leading-relaxed" style={{ color: previewMuted, fontFamily: bodyFont }}>{cs.reflection}</p>
+                  </div>
+                )}
+
+                {/* Testimonial */}
+                {cs.testimonial && (
+                  <div className="p-4 rounded-xl" style={{ background: `${theme.primary}08`, border: `1px solid ${theme.primary}22` }}>
+                    <div className="font-serif text-base italic mb-2" style={{ color: previewFg, fontFamily: titleFont }}>"{cs.testimonial}"</div>
+                    {cs.testimonialAuthor && (
+                      <div className="label-mono" style={{ color: theme.primary, fontSize: "10px" }}>— {cs.testimonialAuthor}</div>
+                    )}
+                  </div>
                 )}
               </div>
             ) : (

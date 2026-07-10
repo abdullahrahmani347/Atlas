@@ -1,5 +1,18 @@
 // ---------- Project & Case Study ----------
 
+export interface CaseStudyImage {
+  id: string;
+  type: "process" | "wireframe" | "final" | "metric" | "comparison";
+  caption: string;
+  dataUri?: string; // SVG data URI (generated)
+}
+
+export interface KeyDecision {
+  id: string;
+  decision: string;
+  rationale: string;
+}
+
 export interface CaseStudy {
   problem: string;
   role: string;
@@ -7,6 +20,13 @@ export interface CaseStudy {
   process: string;
   outcome: string;
   reflection: string;
+  // New rich fields
+  approach: string;           // 3-5 paragraphs — how you tackled it
+  keyDecisions: KeyDecision[]; // 2-3 decision points with rationale
+  gallery: CaseStudyImage[];   // 3-6 images
+  testimonial?: string;        // optional quote
+  testimonialAuthor?: string;
+  metrics: string;             // quantified results summary
 }
 
 export interface PortfolioProject {
