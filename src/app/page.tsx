@@ -7,9 +7,17 @@ import ScrollProgress from "@/components/atlas/scroll-progress";
 import BootLoader from "@/components/atlas/boot-loader";
 import CustomCursor from "@/components/atlas/custom-cursor";
 
-// Single dynamic import for ALL below-the-fold components
-// SSR enabled so everything compiles in one pass during initial request
-const BelowFold = dynamic(() => import("@/components/atlas/below-fold"));
+// BelowFold is loaded client-side only (ssr: false)
+// This prevents the server from compiling all the interactive components
+// during SSR, reducing memory pressure
+const BelowFold = dynamic(() => import("@/components/atlas/below-fold"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex-1 flex items-center justify-center py-20">
+      <div className="label-mono text-foreground/30">loading…</div>
+    </div>
+  ),
+});
 
 export default function Home() {
   return (

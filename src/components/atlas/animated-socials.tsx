@@ -1,8 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { type Variants } from "framer-motion";
-
 type IconKey = "x" | "github" | "linkedin";
 
 const PATHS: Record<IconKey, string> = {
@@ -19,99 +16,61 @@ const LABELS: Record<IconKey, string> = {
   linkedin: "LinkedIn",
 };
 
-const containerVariants: Variants = {
-  idle: {},
-  hover: {},
-};
-
-const ringVariants: Variants = {
-  idle: { rotate: 0, opacity: 0, scale: 0.8 },
-  hover: {
-    rotate: 360,
-    opacity: 1,
-    scale: 1,
-    transition: {
-      rotate: { duration: 4, repeat: Infinity, ease: "linear" },
-      opacity: { duration: 0.3 },
-      scale: { duration: 0.3 },
-    },
-  },
-};
-
-const fillVariants: Variants = {
-  idle: { scale: 1, fill: "rgba(255,255,255,0.6)" },
-  hover: {
-    scale: 1.12,
-    fill: "#ffffff",
-    transition: { duration: 0.3, ease: "easeOut" },
-  },
-};
-
-const strokeVariants: Variants = {
-  idle: { pathLength: 0, opacity: 0 },
-  hover: {
-    pathLength: 1,
-    opacity: 1,
-    transition: {
-      pathLength: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-      opacity: { duration: 0.2 },
-    },
-  },
-};
-
 function AnimatedSocialIcon({ icon, href }: { icon: IconKey; href: string }) {
   const path = PATHS[icon];
   const label = LABELS[icon];
 
   return (
-    <motion.a
+    <a
       href={href}
       aria-label={label}
-      initial="idle"
-      whileHover="hover"
-      whileTap={{ scale: 0.92 }}
-      variants={containerVariants}
-      className="relative w-10 h-10 rounded-xl flex items-center justify-center overflow-visible"
+      className="group relative w-10 h-10 rounded-xl flex items-center justify-center overflow-visible transition-transform active:scale-90"
     >
+      <style>{`
+        @keyframes socialRing {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
+
       {/* Rotating conic gradient ring — visible on hover */}
-      <motion.div
-        variants={ringVariants}
-        className="absolute -inset-[2px] rounded-[14px]"
+      <div
+        className="absolute -inset-[2px] rounded-[14px] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{
-          background:
-            "conic-gradient(from 0deg, #FF5C39, #F2EFE6, #FF5C39)",
+          background: "conic-gradient(from 0deg, #FF5C39, #F2EFE6, #FF5C39)",
+          animation: "socialRing 4s linear infinite",
         }}
       />
-      {/* Inner background (always visible) */}
+      {/* Inner background */}
       <div className="absolute inset-0 rounded-xl glass" />
-      {/* Inner darker core (revealed on hover to make the ring pop) */}
+      {/* Inner darker core */}
       <div className="absolute inset-[1px] rounded-[11px] bg-[#08070C]/95" />
 
-      {/* Icon */}
-      <motion.svg
+      {/* Icon — scales on hover */}
+      <svg
         viewBox="0 0 24 24"
-        className="relative w-4 h-4"
+        className="relative w-4 h-4 transition-transform duration-300 group-hover:scale-110"
         style={{ overflow: "visible" }}
       >
-        {/* Filled icon (always visible) */}
-        <motion.path
+        <path
           d={path}
-          variants={fillVariants}
+          fill="rgba(242, 239, 230, 0.6)"
+          className="transition-all duration-300 group-hover:fill-[#F2EFE6]"
           style={{ transformOrigin: "12px 12px" }}
         />
         {/* Stroked overlay — draws on hover */}
-        <motion.path
+        <path
           d={path}
           fill="none"
           stroke="#FF5C39"
           strokeWidth={0.6}
           strokeLinecap="round"
           strokeLinejoin="round"
-          variants={strokeVariants}
+          className="opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           style={{ filter: "drop-shadow(0 0 3px rgba(255, 92, 57, 0.8))" }}
         />
-      </motion.svg>
-    </motion.a>
+      </svg>
+    </a>
   );
 }
 

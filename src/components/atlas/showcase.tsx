@@ -1,13 +1,8 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Reveal } from "./reveal";
 
-/**
- * Replaced the four-stat SaaS grid with a single editorial number moment.
- * One number, one claim, real specificity. No fake ticking counters.
- */
 function BigStat({
   value,
   label,
@@ -18,30 +13,50 @@ function BigStat({
   caption: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1, rootMargin: "-80px" }
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div ref={ref} className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-end">
       <div className="lg:col-span-7">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        <div
           className="font-serif text-accent leading-none"
-          style={{ fontSize: "clamp(5rem, 14vw, 11rem)", letterSpacing: "-0.04em" }}
+          style={{
+            fontSize: "clamp(5rem, 14vw, 11rem)",
+            letterSpacing: "-0.04em",
+            opacity: inView ? 1 : 0,
+            transform: inView ? "translateY(0)" : "translateY(20px)",
+            transition: "opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
         >
           {value}
-        </motion.div>
+        </div>
       </div>
       <div className="lg:col-span-5 lg:pb-6">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          style={{
+            opacity: inView ? 1 : 0,
+            transform: inView ? "translateY(0)" : "translateY(12px)",
+            transition: "opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s",
+          }}
         >
           <div className="font-serif text-2xl sm:text-3xl leading-tight mb-3">{label}</div>
           <p className="text-body text-foreground/55 leading-relaxed max-w-md">{caption}</p>
-        </motion.div>
+        </div>
       </div>
     </div>
   );
@@ -74,7 +89,6 @@ export default function Showcase() {
         />
       </div>
 
-      {/* Ticker — subtle marquee strip */}
       <div className="mt-20 sm:mt-24 border-y border-border overflow-hidden py-3.5">
         <div className="flex gap-12 animate-marquee whitespace-nowrap">
           {[...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS].map((item, i) => (

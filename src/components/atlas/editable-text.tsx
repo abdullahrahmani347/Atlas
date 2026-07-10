@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "./motion";
 import { Loader2, RefreshCw, Minimize, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 

@@ -1,19 +1,13 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { motion } from "framer-motion";
 
 interface MagneticProps {
   children: ReactNode;
-  /** Strength of the magnetic pull (0-1) */
   strength?: number;
   className?: string;
 }
 
-/**
- * Wraps any element and applies a magnetic pull toward the cursor on hover.
- * Designer-favorite micro-interaction. Use sparingly — only on CTAs and key links.
- */
 export default function Magnetic({
   children,
   strength = 0.3,
@@ -36,15 +30,17 @@ export default function Magnetic({
   const reset = () => setPos({ x: 0, y: 0 });
 
   return (
-    <motion.div
+    <div
       ref={ref}
       onMouseMove={onMove}
       onMouseLeave={reset}
-      animate={{ x: pos.x, y: pos.y }}
-      transition={{ type: "spring", stiffness: 200, damping: 15, mass: 0.3 }}
       className={className}
+      style={{
+        transform: `translate(${pos.x}px, ${pos.y}px)`,
+        transition: "transform 0.15s ease-out",
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 type Direction = "up" | "down" | "left" | "right" | "none";
 
@@ -15,21 +14,6 @@ interface RevealProps {
   className?: string;
 }
 
-const offset = (direction: Direction, distance: number) => {
-  switch (direction) {
-    case "up":
-      return { y: distance };
-    case "down":
-      return { y: -distance };
-    case "left":
-      return { x: distance };
-    case "right":
-      return { x: -distance };
-    default:
-      return {};
-  }
-};
-
 export function Reveal({
   children,
   delay = 0,
@@ -39,19 +23,42 @@ export function Reveal({
   once = true,
   className,
 }: RevealProps) {
+  const [inView, setInView] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          if (once) observer.disconnect();
+        }
+      },
+      { threshold: 0.1, rootMargin: "-60px" }
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [once]);
+
+  const transform =
+    direction === "up" ? `translateY(${distance}px)`
+    : direction === "down" ? `translateY(-${distance}px)`
+    : direction === "left" ? `translateX(${distance}px)`
+    : direction === "right" ? `translateX(-${distance}px)`
+    : "none";
+
   return (
-    <motion.div
-      initial={{ opacity: 0, ...offset(direction, distance) }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once, margin: "-60px" }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+    <div
+      ref={ref}
       className={className}
+      style={{
+        opacity: inView ? 1 : 0,
+        transform: inView ? "none" : transform,
+        transition: `opacity ${duration}s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s, transform ${duration}s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`,
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

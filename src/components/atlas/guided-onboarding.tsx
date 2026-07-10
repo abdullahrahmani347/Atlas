@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "./motion";
 import { ArrowRight, ArrowLeft, X, Loader2, Sparkles, FileText } from "lucide-react";
 import { usePortfolioStore } from "@/store/portfolio-store";
 import { useToast } from "@/hooks/use-toast";
