@@ -94,7 +94,7 @@ export default function Footer() {
               <ul className="space-y-2 text-sm">
                 <li><a href="#capabilities" className="link-underline text-foreground/70 hover:text-foreground">01 — Capabilities</a></li>
                 <li><a href="#process" className="link-underline text-foreground/70 hover:text-foreground">02 — Process</a></li>
-                <li><a href="#demo" className="link-underline text-foreground/70 hover:text-foreground">03 — Live</a></li>
+                <li><a href="/builder" className="link-underline text-foreground/70 hover:text-foreground">03 — Builder</a></li>
                 <li><a href="#manifesto" className="link-underline text-foreground/70 hover:text-foreground">04 — Atlas</a></li>
               </ul>
             </div>

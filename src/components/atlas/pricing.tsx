@@ -156,7 +156,7 @@ export default function Pricing() {
 
                 {/* CTA */}
                 <a
-                  href="#demo"
+                  href="/builder"
                   data-cursor="start"
                   className={`block w-full text-center py-2.5 rounded-full text-sm font-medium transition-colors mb-6 ${
                     tier.featured

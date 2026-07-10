@@ -7,7 +7,7 @@ import PortfolioDropdown from "./portfolio-dropdown";
 const NAV_LINKS = [
   { label: "Capabilities", href: "#capabilities", n: "01" },
   { label: "Process", href: "#process", n: "02" },
-  { label: "Live", href: "#demo", n: "03" },
+  { label: "Showcase", href: "#gallery", n: "03" },
   { label: "Atlas", href: "#manifesto", n: "04" },
 ];
 
@@ -62,7 +62,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-2">
             <PortfolioDropdown />
             <a
-              href="#demo"
+              href="/builder"
               data-cursor="try"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-foreground text-background text-sm font-medium hover:bg-accent hover:text-background transition-colors duration-300"
             >
@@ -107,7 +107,7 @@ export default function Navbar() {
                   <PortfolioDropdown />
                 </div>
                 <a
-                  href="#demo"
+                  href="/builder"
                   onClick={() => setMobileOpen(false)}
                   className="mt-2 px-4 py-3.5 rounded-2xl bg-foreground text-background text-center font-medium"
                 >

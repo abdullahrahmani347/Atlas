@@ -23,7 +23,7 @@ export default function MobileDemoCta() {
     <AnimatePresence>
       {visible && (
         <motion.a
-          href="#demo"
+          href="/builder"
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}

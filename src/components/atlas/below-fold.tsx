@@ -2,7 +2,6 @@
 
 import Capabilities from "@/components/atlas/features";
 import HowItWorks from "@/components/atlas/how-it-works";
-import LiveDemo from "@/components/atlas/live-demo";
 import Manifesto from "@/components/atlas/manifesto";
 import Showcase from "@/components/atlas/showcase";
 import ExampleGallery from "@/components/atlas/example-gallery";
@@ -15,8 +14,7 @@ import MobileDemoCta from "@/components/atlas/mobile-demo-cta";
 
 /**
  * All below-the-fold components in a single chunk.
- * This reduces the number of simultaneous webpack compilations
- * from many to 1, preventing the dev server from running out of memory.
+ * The LiveDemo / builder UI is now on /builder, not the landing page.
  */
 export default function BelowFold() {
   return (
@@ -24,7 +22,6 @@ export default function BelowFold() {
       <main className="flex-1">
         <Capabilities />
         <HowItWorks />
-        <LiveDemo />
         <Manifesto />
         <Showcase />
         <ExampleGallery />

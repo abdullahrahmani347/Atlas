@@ -53,7 +53,7 @@ export default function Hero() {
 
             <div className="mt-7 flex items-center gap-5">
               <a
-                href="#demo"
+                href="/builder"
                 data-cursor="try"
                 className="group inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-foreground text-background font-medium text-sm hover:bg-accent transition-colors duration-300"
               >
