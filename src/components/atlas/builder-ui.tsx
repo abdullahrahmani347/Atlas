@@ -100,32 +100,6 @@ export default function BuilderUI() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  // Listen for onboarding completion events
-  useEffect(() => {
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail) send(detail);
-    };
-    window.addEventListener("atlas:onboarding-complete", handler);
-    return () => window.removeEventListener("atlas:onboarding-complete", handler);
-  }, [send]);
-
-  // Debounced autosave
-  useEffect(() => {
-    if (!dirty) return;
-    const t = setTimeout(() => {
-      if (id) {
-        savePortfolio();
-      } else if ((heroHeadline || about || projects.length) && !creatingRef.current) {
-        creatingRef.current = true;
-        createPortfolio().finally(() => {
-          creatingRef.current = false;
-        });
-      }
-    }, 2500);
-    return () => clearTimeout(t);
-  }, [dirty, heroHeadline, heroSubhead, about, projects, skills, cta, sections, template, themeId, dark, radius, fontSize, id, savePortfolio, createPortfolio]);
-
   const send = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
@@ -173,6 +147,32 @@ export default function BuilderUI() {
     },
     [loading, messages, toast, setFromParsed, tone]
   );
+
+  // Listen for onboarding completion events
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail) send(detail);
+    };
+    window.addEventListener("atlas:onboarding-complete", handler);
+    return () => window.removeEventListener("atlas:onboarding-complete", handler);
+  }, [send]);
+
+  // Debounced autosave
+  useEffect(() => {
+    if (!dirty) return;
+    const t = setTimeout(() => {
+      if (id) {
+        savePortfolio();
+      } else if ((heroHeadline || about || projects.length) && !creatingRef.current) {
+        creatingRef.current = true;
+        createPortfolio().finally(() => {
+          creatingRef.current = false;
+        });
+      }
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [dirty, heroHeadline, heroSubhead, about, projects, skills, cta, sections, template, themeId, dark, radius, fontSize, id, savePortfolio, createPortfolio]);
 
   const handleSave = async () => {
     try {
