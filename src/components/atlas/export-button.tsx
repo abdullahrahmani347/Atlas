@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { usePortfolioStore } from "@/store/portfolio-store";
-import { THEMES, type PortfolioProject, type CustomSection } from "@/lib/atlas/types";
+import { THEMES, type PortfolioProject, type CustomSection, type CaseStudy, type KeyDecision } from "@/lib/atlas/types";
 import { useToast } from "@/hooks/use-toast";
 
 function escapeHtml(s: string): string {
-  return s
+  return (s || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -22,78 +22,251 @@ function generateHtml(): string {
   const fg = s.dark ? "#F2EFE6" : "#08070C";
   const muted = s.dark ? "#8A8794" : "#525258";
   const border = s.dark ? "rgba(242,239,230,0.08)" : "rgba(8,7,12,0.10)";
+  const cardBg = s.dark ? "rgba(242,239,230,0.015)" : "rgba(8,7,12,0.015)";
   const serif = `'Instrument Serif', Georgia, serif`;
   const sans = `Inter, system-ui, sans-serif`;
   const mono = `'JetBrains Mono', monospace`;
   const r = s.radius;
-
-  const projectHtml = (p: PortfolioProject, i: number) => {
-    const thumb = p.thumbnail
-      ? `<img src="${p.thumbnail}" alt="${escapeHtml(p.name)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:${r}px;margin-bottom:12px;" />`
-      : "";
-    return `<div style="border:${s.dark ? "rgba(242,239,230,0.06)" : "rgba(8,7,12,0.06)"} 1px solid;padding:20px;border-radius:${r}px;">
-      ${thumb}
-      <h3 style="font-family:${serif};font-size:1.5rem;margin:0 0 4px 0;letter-spacing:-0.02em;">${escapeHtml(p.name)}</h3>
-      <div style="font-family:${mono};font-size:0.75rem;color:${theme.primary};text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px;">${escapeHtml(p.role)}</div>
-      ${p.outcome ? `<p style="font-family:${sans};font-size:0.9375rem;color:${muted};line-height:1.6;margin:0;">${escapeHtml(p.outcome)}</p>` : ""}
-    </div>`;
-  };
-
-  const skillsHtml = s.skills
-    .map(
-      (sk) =>
-        `<span style="display:inline-block;padding:4px 10px;font-family:${mono};font-size:0.75rem;border-radius:${Math.max(
-          r - 4,
-          0
-        )}px;background:${theme.primary}1a;color:${fg};border:${theme.primary}33 1px solid;">${escapeHtml(
-          sk
-        )}</span>`
-    )
-    .join(" ");
-
-  // Template-specific layouts
-  let projectsSection = "";
-  if (s.template === "grid") {
-    projectsSection = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">${s.projects
-      .map(projectHtml)
-      .join("")}</div>`;
-  } else if (s.template === "minimal") {
-    projectsSection = s.projects
-      .map(
-        (p, i) =>
-          `<div style="padding:24px 0;border-bottom:${border} 1px solid;">
-        <h3 style="font-family:${serif};font-size:1.25rem;margin:0 0 6px 0;">${escapeHtml(p.name)}</h3>
-        <div style="font-family:${sans};font-size:0.875rem;color:${muted};">${escapeHtml(p.role)}${p.outcome ? ` · ${escapeHtml(p.outcome)}` : ""}</div>
-      </div>`
-      )
-      .join("");
-  } else if (s.template === "brutalist") {
-    projectsSection = s.projects
-      .map(
-        (p, i) =>
-          `<div style="border:${fg} 2px solid;padding:20px;margin-bottom:12px;">
-        <h3 style="font-family:${mono};font-size:1.125rem;margin:0 0 4px 0;text-transform:uppercase;">${escapeHtml(
-          p.name
-        )}</h3>
-        <div style="font-family:${mono};font-size:0.75rem;color:${theme.primary};text-transform:uppercase;">${escapeHtml(
-          p.role
-        )}</div>
-        ${p.outcome ? `<p style="font-family:${mono};font-size:0.875rem;color:${muted};margin:8px 0 0 0;">${escapeHtml(p.outcome)}</p>` : ""}
-      </div>`
-      )
-      .join("");
-  } else {
-    // editorial (default)
-    projectsSection = `<div style="display:flex;flex-direction:column;gap:16px;">${s.projects
-      .map(projectHtml)
-      .join("")}</div>`;
-  }
-
-  // Brutalist uses mono for everything
   const titleFont = s.template === "brutalist" ? mono : serif;
   const bodyFont = s.template === "brutalist" ? mono : sans;
   const titleSize = s.template === "minimal" ? "2.5rem" : s.template === "brutalist" ? "2rem" : "3.5rem";
   const containerMax = s.template === "minimal" ? "560px" : "760px";
+  const accent = theme.primary;
+  const accentText = theme.primary === "#F2EFE6" ? "#08070C" : "#F2EFE6";
+
+  // ---------- Nav ----------
+  const navHtml = `
+  <nav id="atlas-nav" style="display:flex;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:${border} 1px solid;margin-bottom:40px;">
+    <a href="#home" onclick="atlasNav('home')" style="font-family:${serif};font-size:1.125rem;color:${fg};text-decoration:none;">
+      ${escapeHtml((s.heroHeadline || "Portfolio").split(" ")[0])}<span style="color:${accent};">.</span>
+    </a>
+    <div style="display:flex;gap:4px;">
+      <a href="#home" onclick="atlasNav('home')" class="nav-link" data-page="home" style="font-family:${mono};font-size:0.75rem;color:${muted};text-decoration:none;padding:4px 10px;border-radius:999px;cursor:pointer;">Home</a>
+      <a href="#work" onclick="atlasNav('work')" class="nav-link" data-page="work" style="font-family:${mono};font-size:0.75rem;color:${muted};text-decoration:none;padding:4px 10px;border-radius:999px;cursor:pointer;">Work</a>
+      <a href="#about" onclick="atlasNav('about')" class="nav-link" data-page="about" style="font-family:${mono};font-size:0.75rem;color:${muted};text-decoration:none;padding:4px 10px;border-radius:999px;cursor:pointer;">About</a>
+      <a href="#contact" onclick="atlasNav('contact')" class="nav-link" data-page="contact" style="font-family:${mono};font-size:0.75rem;color:${muted};text-decoration:none;padding:4px 10px;border-radius:999px;cursor:pointer;">Contact</a>
+    </div>
+  </nav>`;
+
+  // ---------- Home page ----------
+  let heroHtml = "";
+  if (s.heroStyle === "showcase" && s.projects[0]?.thumbnail) {
+    heroHtml = `
+    <img src="${s.projects[0].thumbnail}" alt="Featured" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:${r}px;margin-bottom:16px;" />
+    <h1 style="font-family:${titleFont};font-size:${titleSize};line-height:1.02;letter-spacing:-0.025em;font-weight:${s.template === "brutalist" ? "500" : "400"};${s.template === "brutalist" ? "text-transform:uppercase;" : ""}">${escapeHtml(s.heroHeadline)}</h1>`;
+  } else if (s.heroStyle === "split") {
+    heroHtml = `
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:center;">
+      <div>
+        <h1 style="font-family:${titleFont};font-size:${titleSize};line-height:1.02;letter-spacing:-0.025em;font-weight:${s.template === "brutalist" ? "500" : "400"};">${escapeHtml(s.heroHeadline)}</h1>
+        ${s.heroSubhead ? `<p style="font-family:${bodyFont};font-size:1rem;color:${muted};margin-top:8px;">${escapeHtml(s.heroSubhead)}</p>` : ""}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;">
+        <div style="width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:${serif};font-size:1.5rem;background:linear-gradient(135deg,${accent}44,${accent}11);color:${accent};border:2px solid ${accent}44;">${escapeHtml((s.heroHeadline || "Y").charAt(0))}</div>
+      </div>
+    </div>`;
+  } else if (s.heroStyle === "typewriter") {
+    heroHtml = `
+    <h1 id="typewriter-h1" style="font-family:${titleFont};font-size:${titleSize};line-height:1.02;letter-spacing:-0.025em;font-weight:${s.template === "brutalist" ? "500" : "400"};">${escapeHtml(s.heroHeadline)}<span id="tw-cursor" style="display:inline-block;width:3px;height:0.8em;background:${accent};margin-left:2px;vertical-align:text-bottom;animation:blink 1s step-end infinite;"></span></h1>`;
+  } else {
+    heroHtml = `
+    <h1 style="font-family:${titleFont};font-size:${titleSize};line-height:1.02;letter-spacing:-0.025em;font-weight:${s.template === "brutalist" ? "500" : "400"};${s.template === "brutalist" ? "text-transform:uppercase;" : ""}">${escapeHtml(s.heroHeadline)}</h1>`;
+  }
+
+  const homeProjects = s.projects.slice(0, 2).map((p) => `
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:10px;border-radius:${Math.max(r - 2, 0)}px;background:${cardBg};border:${border} 1px solid;">
+      <div style="width:2px;align-self:stretch;border-radius:999px;background:${accent};flex-shrink:0;"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-family:${titleFont};font-size:1rem;color:${fg};">${escapeHtml(p.name)}</div>
+        <div style="font-size:0.6875rem;color:${muted};">${escapeHtml(p.role)}${p.outcome ? ` · ${escapeHtml(p.outcome)}` : ""}</div>
+      </div>
+    </div>`).join("");
+
+  const skillsHtml = s.skills.map((sk) =>
+    `<span style="display:inline-block;padding:4px 10px;font-family:${mono};font-size:0.75rem;border-radius:${Math.max(r - 4, 0)}px;background:${accent}1a;color:${fg};border:${accent}33 1px solid;">${escapeHtml(sk)}</span>`
+  ).join(" ");
+
+  const homePage = `
+  <div class="atlas-page" id="page-home">
+    ${heroHtml}
+    ${s.heroSubhead && s.heroStyle !== "split" ? `<p style="font-family:${bodyFont};font-size:1.125rem;color:${muted};margin-top:12px;max-width:560px;">${escapeHtml(s.heroSubhead)}</p>` : ""}
+
+    ${s.about ? `<section><div class="section-label">About</div><p class="about">${escapeHtml(s.about)}</p></section>` : ""}
+
+    ${s.projects.length ? `<section><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div class="section-label" style="margin-bottom:0;">Selected Work</div><a onclick="atlasNav('work')" style="font-family:${mono};font-size:0.625rem;color:${muted};cursor:pointer;">View all →</a></div><div style="display:flex;flex-direction:column;gap:8px;">${homeProjects}</div></section>` : ""}
+
+    ${s.skills.length ? `<section><div class="section-label">Skills</div><div class="skills">${skillsHtml}</div></section>` : ""}
+
+    ${s.cta ? `<a href="#contact" onclick="atlasNav('contact')" class="cta">${escapeHtml(s.cta)}</a>` : ""}
+  </div>`;
+
+  // ---------- Work page ----------
+  const workProjects = s.projects.map((p) => {
+    const thumb = p.thumbnail ? `<img src="${p.thumbnail}" alt="${escapeHtml(p.name)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:${r}px;margin-bottom:8px;" />` : "";
+    return `
+    <a onclick="atlasNav('case-study','${escapeHtml(p.slug)}')" style="display:block;padding:12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;cursor:pointer;text-decoration:none;">
+      ${thumb}
+      <div style="font-family:${titleFont};font-size:1rem;color:${fg};">${escapeHtml(p.name)}</div>
+      <div style="font-size:0.6875rem;color:${muted};">${escapeHtml(p.role)}</div>
+      ${p.outcome ? `<div style="font-size:0.6875rem;color:${muted};margin-top:4px;">${escapeHtml(p.outcome)}</div>` : ""}
+      <div style="font-family:${mono};font-size:0.5625rem;color:${accent};margin-top:8px;">View case study →</div>
+    </a>`;
+  }).join("");
+
+  const workPage = `
+  <div class="atlas-page" id="page-work" style="display:none;">
+    <h2 style="font-family:${titleFont};font-size:1.5rem;margin-bottom:4px;color:${fg};">Selected Work</h2>
+    <p style="font-size:0.875rem;color:${muted};margin-bottom:24px;">Click a project to view the full case study.</p>
+    <div style="display:${s.template === "grid" ? "grid" : "flex"};${s.template === "grid" ? "grid-template-columns:repeat(auto-fill,minmax(280px,1fr));" : "flex-direction:column;"}gap:12px;">
+      ${workProjects || '<p style="color:' + muted + ';">No projects yet.</p>'}
+    </div>
+  </div>`;
+
+  // ---------- Case study pages ----------
+  const caseStudyPages = s.projects.map((p) => {
+    const cs = p.caseStudy;
+    const thumb = p.thumbnail ? `<img src="${p.thumbnail}" alt="${escapeHtml(p.name)}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:${r}px;margin-bottom:20px;" />` : "";
+
+    // Metrics grid
+    let metricsHtml = "";
+    if (cs?.metrics) {
+      const metrics = cs.metrics.split(",").map(m => m.trim()).filter(Boolean);
+      const metricCells = metrics.map(m => {
+        const match = m.match(/^([+\-]?)(\d+\.?\d*)\s*(%|x|k|m|M)?\s*(.*)$/);
+        if (match) {
+          return `<div><div style="font-family:${serif};font-size:1.25rem;color:${fg};">${match[1]}${match[2]}${match[3] || ""}</div>${match[4] ? `<div style="font-size:0.5625rem;color:${muted};">${escapeHtml(match[4].trim())}</div>` : ""}</div>`;
+        }
+        return `<div><div style="font-family:${serif};font-size:1.25rem;color:${fg};">${escapeHtml(m)}</div></div>`;
+      }).join("");
+      metricsHtml = `<div style="margin-bottom:20px;padding:16px;border-radius:${r}px;background:${accent}11;border:${accent}33 1px solid;"><div style="font-family:${mono};font-size:0.5625rem;color:${accent};margin-bottom:8px;">RESULTS</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;">${metricCells}</div></div>`;
+    }
+
+    // Key decisions
+    let decisionsHtml = "";
+    if (cs?.keyDecisions && cs.keyDecisions.length > 0) {
+      decisionsHtml = `<div style="margin-bottom:20px;"><div class="section-label">Key Decisions</div><div style="display:flex;flex-direction:column;gap:8px;">${cs.keyDecisions.map(d => `<div style="padding:12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;"><div style="font-size:0.875rem;font-weight:500;color:${fg};margin-bottom:4px;">${escapeHtml(d.decision)}</div><div style="font-size:0.6875rem;color:${muted};line-height:1.5;">${escapeHtml(d.rationale)}</div></div>`).join("")}</div></div>`;
+    }
+
+    // Gallery placeholder
+    let galleryHtml = "";
+    if (cs?.approach) {
+      galleryHtml = `<div style="margin-bottom:20px;"><div class="section-label">Gallery</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${[0,1,2].map(i => `<div style="aspect-ratio:4/3;border-radius:${r}px;background:${cardBg};border:${border} 1px dashed;display:flex;align-items:center;justify-content:center;"><span style="font-family:${mono};font-size:0.5rem;color:${muted};opacity:0.4;">${["Process","Wireframe","Final"][i]}</span></div>`).join("")}</div></div>`;
+    }
+
+    // Testimonial
+    let testimonialHtml = "";
+    if (cs?.testimonial) {
+      testimonialHtml = `<div style="padding:16px;border-radius:${r}px;background:${accent}08;border:${accent}22 1px solid;margin-bottom:20px;"><div style="font-family:${serif};font-size:1rem;font-style:italic;color:${fg};margin-bottom:8px;">"${escapeHtml(cs.testimonial)}"</div>${cs.testimonialAuthor ? `<div style="font-family:${mono};font-size:0.625rem;color:${accent};">— ${escapeHtml(cs.testimonialAuthor)}</div>` : ""}</div>`;
+    }
+
+    // Drop cap on problem
+    let problemHtml = "";
+    if (cs?.problem) {
+      const first = escapeHtml(cs.problem.charAt(0));
+      const rest = escapeHtml(cs.problem.slice(1));
+      problemHtml = `<div style="margin-bottom:20px;"><div class="section-label">The Problem</div><p style="font-size:0.875rem;line-height:1.7;color:${muted};"><span style="font-family:${serif};float:left;font-size:1.875rem;line-height:1;margin-right:6px;margin-top:2px;color:${accent};">${first}</span>${rest}</p></div>`;
+    }
+
+    const idx = s.projects.indexOf(p);
+    const prevLink = idx > 0 ? `<a onclick="atlasNav('case-study','${escapeHtml(s.projects[idx - 1].slug)}')" style="font-family:${mono};font-size:0.625rem;color:${muted};cursor:pointer;">← ${escapeHtml(s.projects[idx - 1].name)}</a>` : "";
+    const nextLink = idx < s.projects.length - 1 ? `<a onclick="atlasNav('case-study','${escapeHtml(s.projects[idx + 1].slug)}')" style="font-family:${mono};font-size:0.625rem;color:${muted};cursor:pointer;">${escapeHtml(s.projects[idx + 1].name)} →</a>` : "";
+
+    return `
+    <div class="atlas-page" id="page-cs-${escapeHtml(p.slug)}" style="display:none;">
+      <div style="display:flex;gap:8px;margin-bottom:16px;font-family:${mono};font-size:0.625rem;color:${muted};">
+        <a onclick="atlasNav('home')" style="cursor:pointer;">Home</a><span>/</span>
+        <a onclick="atlasNav('work')" style="cursor:pointer;">Work</a><span>/</span>
+        <span style="color:${accent};">${escapeHtml(p.name)}</span>
+      </div>
+      <h2 style="font-family:${titleFont};font-size:1.5rem;margin-bottom:4px;color:${fg};">${escapeHtml(p.name)}</h2>
+      <div style="font-size:0.6875rem;color:${muted};margin-bottom:16px;">${escapeHtml(p.role)}${p.outcome ? ` · ${escapeHtml(p.outcome)}` : ""}</div>
+      ${thumb}
+      ${metricsHtml}
+      ${problemHtml}
+      ${cs?.approach ? `<div style="margin-bottom:20px;"><div class="section-label">Approach</div><p style="font-size:0.875rem;line-height:1.7;color:${muted};">${escapeHtml(cs.approach)}</p></div>` : ""}
+      ${decisionsHtml}
+      ${galleryHtml}
+      ${cs?.outcome ? `<div style="margin-bottom:20px;"><div class="section-label">Outcome</div><p style="font-size:0.875rem;line-height:1.7;color:${muted};">${escapeHtml(cs.outcome)}</p></div>` : ""}
+      ${cs?.reflection ? `<div style="margin-bottom:20px;"><div class="section-label">What I Learned</div><p style="font-size:0.875rem;line-height:1.7;color:${muted};">${escapeHtml(cs.reflection)}</p></div>` : ""}
+      ${testimonialHtml}
+      <div style="display:flex;justify-content:space-between;padding-top:16px;border-top:${border} 1px solid;margin-top:24px;">${prevLink}${nextLink}</div>
+    </div>`;
+  }).join("");
+
+  // ---------- About page ----------
+  const aboutSectionsHtml = s.sections.map((sec: any) => {
+    const st = sec.type;
+    if (st === "experience-timeline") {
+      const items = sec.items.map((item: any) => `
+        <div style="position:relative;padding-left:20px;border-left:2px solid ${accent}33;margin-bottom:12px;">
+          <div style="position:absolute;left:-5px;top:4px;width:10px;height:10px;border-radius:50%;background:${accent};"></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+            <span style="font-size:0.875rem;font-weight:500;color:${fg};">${escapeHtml(item.title)}</span>
+            <span style="font-family:${mono};font-size:0.625rem;color:${muted};">${escapeHtml(item.period || "")}</span>
+          </div>
+          <div style="font-size:0.6875rem;color:${accent};margin-bottom:4px;">${escapeHtml(item.org || "")}</div>
+          ${item.bullets ? `<ul style="list-style:none;margin-bottom:4px;">${item.bullets.map((b: string) => `<li style="font-size:0.6875rem;color:${muted};">· ${escapeHtml(b)}</li>`).join("")}</ul>` : ""}
+          ${item.description ? `<p style="font-size:0.6875rem;color:${muted};">${escapeHtml(item.description)}</p>` : ""}
+          ${item.metric ? `<span style="display:inline-block;padding:2px 8px;font-family:${mono};font-size:0.5625rem;border-radius:4px;background:${accent}1a;color:${accent};">${escapeHtml(item.metric)}</span>` : ""}
+        </div>`).join("");
+      return `<section><div class="section-label">${escapeHtml(sec.title)}</div>${items}</section>`;
+    }
+    if (st === "skills-matrix") {
+      const categories: Record<string, any[]> = {};
+      sec.items.forEach((item: any) => {
+        const cat = item.skillCategory || item.org || "Other";
+        if (!categories[cat]) categories[cat] = [];
+        categories[cat].push(item);
+      });
+      const catHtml = Object.entries(categories).map(([cat, items]) => {
+        const skills = items.map((item: any) => {
+          const dots = item.skillLevel === "expert" ? 4 : item.skillLevel === "advanced" ? 3 : item.skillLevel === "intermediate" ? 2 : 1;
+          const dotHtml = [0,1,2,3].map(d => `<div style="width:6px;height:6px;border-radius:50%;background:${d < dots ? accent : accent + "22"};"></div>`).join("");
+          return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="font-size:0.75rem;color:${fg};flex:1;">${escapeHtml(item.skillName || item.title)}</span><div style="display:flex;gap:2px;">${dotHtml}</div><span style="font-size:0.5625rem;color:${muted};width:60px;text-align:right;">${escapeHtml(item.skillLevel || item.description || "")}</span></div>`;
+        }).join("");
+        return `<div style="margin-bottom:12px;"><div style="font-family:${mono};font-size:0.625rem;color:${muted};margin-bottom:6px;">${escapeHtml(cat)}</div>${skills}</div>`;
+      }).join("");
+      return `<section><div class="section-label">${escapeHtml(sec.title)}</div>${catHtml}</section>`;
+    }
+    if (st === "currently-building") {
+      const items = sec.items.map((item: any) => {
+        const label = item.buildingType === "learning" ? "Learning" : item.buildingType === "exploring" ? "Exploring" : "Building";
+        return `<div style="display:flex;gap:8px;padding:12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;margin-bottom:8px;"><span style="font-family:${mono};font-size:0.5625rem;padding:2px 6px;border-radius:4px;background:${accent}22;color:${accent};flex-shrink:0;">${label}</span><span style="font-size:0.875rem;color:${fg};">${escapeHtml(item.description)}</span></div>`;
+      }).join("");
+      return `<section><div class="section-label">${escapeHtml(sec.title)}</div>${items}</section>`;
+    }
+    if (st === "writing") {
+      const items = sec.items.map((item: any) => `<div style="padding:12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span style="font-size:0.875rem;font-weight:500;color:${fg};">${escapeHtml(item.title)}</span><span style="font-family:${mono};font-size:0.5625rem;color:${muted};">${escapeHtml(item.date || item.period || "")}</span></div><div style="font-size:0.625rem;color:${accent};">${escapeHtml(item.org || "")}</div>${item.excerpt ? `<p style="font-size:0.6875rem;color:${muted};margin-top:4px;">${escapeHtml(item.excerpt)}</p>` : ""}</div>`).join("");
+      return `<section><div class="section-label">${escapeHtml(sec.title)}</div>${items}</section>`;
+    }
+    if (st === "side-projects") {
+      const items = sec.items.map((item: any) => `<div style="padding:12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;"><div style="font-size:0.875rem;font-weight:500;color:${fg};margin-bottom:4px;">${escapeHtml(item.title)}</div><p style="font-size:0.625rem;color:${muted};margin-bottom:8px;">${escapeHtml(item.description)}</p>${item.techStack ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${item.techStack.split(",").map((t: string) => `<span style="padding:2px 6px;font-family:${mono};font-size:0.5rem;border-radius:4px;background:${accent}15;color:${accent};">${escapeHtml(t.trim())}</span>`).join("")}</div>` : ""}</div>`).join("");
+      return `<section><div class="section-label">${escapeHtml(sec.title)}</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">${items}</div></section>`;
+    }
+    // Default sections
+    const items = sec.items.map((item: any) => `<div style="display:flex;gap:8px;padding:10px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;margin-bottom:8px;"><div style="width:2px;align-self:stretch;border-radius:999px;background:${accent};flex-shrink:0;"></div><div><div style="font-size:0.875rem;font-weight:500;color:${fg};">${escapeHtml(item.title)}</div><div style="font-size:0.625rem;color:${muted};">${escapeHtml(item.org)}${item.period ? ` · ${escapeHtml(item.period)}` : ""}</div>${item.description ? `<p style="font-size:0.6875rem;color:${muted};margin-top:4px;">${escapeHtml(item.description)}</p>` : ""}</div></div>`).join("");
+    return `<section><div class="section-label">${escapeHtml(sec.title)}</div>${items}</section>`;
+  }).join("");
+
+  const aboutPage = `
+  <div class="atlas-page" id="page-about" style="display:none;">
+    <h2 style="font-family:${titleFont};font-size:1.5rem;margin-bottom:16px;color:${fg};">About</h2>
+    ${s.aboutLong ? `<section><div class="section-label">Bio</div><p class="about">${escapeHtml(s.aboutLong)}</p></section>` : s.about ? `<section><div class="section-label">About</div><p class="about">${escapeHtml(s.about)}</p></section>` : ""}
+    ${s.philosophy ? `<section><div class="section-label">Philosophy</div><p class="about">${escapeHtml(s.philosophy)}</p></section>` : ""}
+    ${s.process ? `<section><div class="section-label">How I Work</div><p class="about">${escapeHtml(s.process)}</p></section>` : ""}
+    ${s.skills.length ? `<section><div class="section-label">Skills</div><div class="skills">${skillsHtml}</div></section>` : ""}
+    ${aboutSectionsHtml}
+  </div>`;
+
+  // ---------- Contact page ----------
+  const contactPage = `
+  <div class="atlas-page" id="page-contact" style="display:none;">
+    <h2 style="font-family:${titleFont};font-size:1.5rem;margin-bottom:16px;color:${fg};">Contact</h2>
+    ${s.availability ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;"><span style="width:8px;height:8px;border-radius:50%;background:${accent};animation:pulse 2s infinite;"></span><span style="font-size:0.875rem;color:${fg};">${escapeHtml(s.availability)}</span></div>` : ""}
+    ${s.email ? `<div style="margin-bottom:16px;"><div class="section-label">Email</div><div style="font-size:0.875rem;color:${fg};">${escapeHtml(s.email)}</div></div>` : ""}
+    ${s.location ? `<div style="margin-bottom:16px;"><div class="section-label">Location</div><div style="font-size:0.875rem;color:${fg};">${escapeHtml(s.location)}</div></div>` : ""}
+    ${s.cta ? `<a href="mailto:${escapeHtml(s.email || '')}" class="cta">${escapeHtml(s.cta)}</a>` : ""}
+  </div>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -101,47 +274,65 @@ function generateHtml(): string {
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${escapeHtml(s.heroHeadline || s.title)}</title>
+<meta name="description" content="${escapeHtml(s.heroSubhead || s.about || '')}" />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:${bg}; color:${fg}; font-family:${bodyFont}; line-height:1.6; padding:80px 24px; }
+  body { background:${bg}; color:${fg}; font-family:${bodyFont}; line-height:1.6; padding:40px 24px; }
   .container { max-width:${containerMax}; margin:0 auto; }
-  h1 { font-family:${titleFont}; font-size:${titleSize}; line-height:1.02; letter-spacing:-0.025em; font-weight:${s.template === "brutalist" ? "500" : "400"}; ${s.template === "brutalist" ? "text-transform:uppercase;" : ""} }
+  h1 { font-family:${titleFont}; font-size:${titleSize}; line-height:1.02; letter-spacing:-0.025em; font-weight:${s.template === "brutalist" ? "500" : "400"};${s.template === "brutalist" ? "text-transform:uppercase;" : ""} }
+  h2 { font-family:${titleFont}; }
   .subhead { font-family:${bodyFont}; font-size:1.125rem; color:${muted}; margin-top:12px; max-width:560px; }
-  .section-label { font-family:${mono}; font-size:0.6875rem; text-transform:uppercase; letter-spacing:0.18em; color:${theme.primary}; margin-bottom:8px; }
+  .section-label { font-family:${mono}; font-size:0.6875rem; text-transform:uppercase; letter-spacing:0.18em; color:${accent}; margin-bottom:8px; }
   .about { font-family:${bodyFont}; font-size:0.9375rem; color:${muted}; line-height:1.7; margin:8px 0 0 0; }
   .skills { display:flex; flex-wrap:wrap; gap:8px; }
-  .cta { display:inline-block; margin-top:32px; padding:12px 24px; background:${theme.primary}; color:${theme.primary === "#F2EFE6" ? "#08070C" : "#F2EFE6"}; border-radius:${r}px; font-family:${bodyFont}; font-size:0.9375rem; font-weight:500; text-decoration:none; }
-  section { margin-top:48px; }
+  .cta { display:inline-block; margin-top:32px; padding:12px 24px; background:${accent}; color:${accentText}; border-radius:${r}px; font-family:${bodyFont}; font-size:0.9375rem; font-weight:500; text-decoration:none; cursor:pointer; }
+  section { margin-top:40px; }
   footer { margin-top:80px; padding-top:24px; border-top:${border} 1px solid; font-family:${mono}; font-size:0.6875rem; color:${muted}; text-transform:uppercase; letter-spacing:0.15em; }
+  a { cursor:pointer; }
+  .nav-link.active { background:${accent}11 !important; color:${accent} !important; }
+  @keyframes blink { 0%,50% { opacity:1; } 51%,100% { opacity:0; } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+  @media (max-width:640px) { body { padding:20px 16px; } .container { max-width:100%; } h1 { font-size:2rem !important; } }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>${escapeHtml(s.heroHeadline || "Your headline here")}</h1>
-  ${s.heroSubhead ? `<p class="subhead">${escapeHtml(s.heroSubhead)}</p>` : ""}
+  ${navHtml}
 
-  ${s.about ? `<section><div class="section-label">About</div><p class="about">${escapeHtml(s.about)}</p></section>` : ""}
-
-  ${s.projects.length ? `<section><div class="section-label">Selected work</div>${projectsSection}</section>` : ""}
-
-  ${s.skills.length ? `<section><div class="section-label">Skills</div><div class="skills">${skillsHtml}</div></section>` : ""}
-
-  ${s.sections.map((sec: CustomSection) => {
-    const itemsHtml = sec.items.map((item) => `
-      <div style="padding:12px 0;border-bottom:${border} 1px solid;">
-        <div style="font-family:${titleFont};font-size:1.0625rem;margin:0 0 2px 0;">${escapeHtml(item.title)}</div>
-        <div style="font-family:${mono};font-size:0.75rem;color:${theme.primary};text-transform:uppercase;letter-spacing:0.12em;">${escapeHtml(item.org)}${item.period ? ` · ${escapeHtml(item.period)}` : ""}</div>
-        ${item.description ? `<p style="font-family:${bodyFont};font-size:0.875rem;color:${muted};line-height:1.6;margin:6px 0 0 0;">${escapeHtml(item.description)}</p>` : ""}
-      </div>
-    `).join("");
-    return `<section><div class="section-label">${escapeHtml(sec.title)}</div>${itemsHtml}</section>`;
-  }).join("")}
-
-  ${s.cta ? `<a href="#" class="cta">${escapeHtml(s.cta)}</a>` : ""}
+  ${homePage}
+  ${workPage}
+  ${caseStudyPages}
+  ${aboutPage}
+  ${contactPage}
 
   <footer>Built with Atlas</footer>
 </div>
+<script>
+  function atlasNav(page, slug) {
+    // Hide all pages
+    document.querySelectorAll('.atlas-page').forEach(function(el) { el.style.display = 'none'; });
+    // Show target page
+    if (page === 'case-study' && slug) {
+      var el = document.getElementById('page-cs-' + slug);
+      if (el) el.style.display = 'block';
+    } else {
+      var el = document.getElementById('page-' + page);
+      if (el) el.style.display = 'block';
+    }
+    // Update nav active state
+    document.querySelectorAll('.nav-link').forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('data-page') === page || (page === 'case-study' && link.getAttribute('data-page') === 'work')) {
+        link.classList.add('active');
+      }
+    });
+    // Scroll to top
+    window.scrollTo(0, 0);
+  }
+  // Set initial active nav
+  document.querySelector('.nav-link[data-page="home"]').classList.add('active');
+</script>
 </body>
 </html>`;
 }
@@ -171,7 +362,7 @@ export default function ExportButton() {
       URL.revokeObjectURL(url);
       toast({
         title: "Portfolio exported",
-        description: "Standalone HTML file downloaded.",
+        description: "Complete multi-page site downloaded as HTML.",
       });
     } catch (err) {
       toast({
