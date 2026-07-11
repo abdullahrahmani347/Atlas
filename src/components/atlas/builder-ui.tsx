@@ -34,7 +34,7 @@ import CommandPalette from "./command-palette";
 import SkillSuggestions from "./skill-suggestions";
 import MultiPagePreview from "./multi-page-preview";
 import { usePortfolioStore } from "@/store/portfolio-store";
-import { THEMES, TEMPLATES, TONES, HERO_STYLES, type TemplateId, type ThemeId, type ToneId, type HeroStyle } from "@/lib/atlas/types";
+import { THEMES, TEMPLATES, TONES, HERO_STYLES, FONT_PAIRS, type TemplateId, type ThemeId, type ToneId, type HeroStyle, type FontPairId, type DensityId, type AnimationId } from "@/lib/atlas/types";
 
 interface Msg {
   role: "user" | "assistant";
@@ -77,6 +77,11 @@ export default function BuilderUI() {
     theme: themeId,
     tone,
     heroStyle,
+    customColor,
+    fontPair,
+    density,
+    animation,
+    customCss,
     dark,
     radius,
     fontSize,
@@ -431,6 +436,92 @@ export default function BuilderUI() {
                 <Slider value={[fontSize]} onValueChange={(v) => setField("fontSize", v[0])} min={12} max={22} step={1} />
               </div>
             </div>
+          </div>
+
+          {/* Advanced personalization */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
+            {/* Custom color */}
+            <div>
+              <div className="label-mono text-foreground/40 mb-2">Custom Color</div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={customColor || theme.primary}
+                  onChange={(e) => setField("customColor", e.target.value)}
+                  className="w-7 h-7 rounded cursor-pointer border border-border"
+                  style={{ background: customColor || theme.primary }}
+                />
+                <input
+                  type="text"
+                  value={customColor || ""}
+                  onChange={(e) => setField("customColor", e.target.value)}
+                  placeholder="Override"
+                  className="w-20 bg-transparent border border-border rounded px-2 py-0.5 text-[11px] font-mono outline-none focus:border-accent"
+                  style={{ color: "var(--foreground)" }}
+                />
+                {customColor && (
+                  <button onClick={() => setField("customColor", null)} className="text-foreground/40 hover:text-foreground text-xs">×</button>
+                )}
+              </div>
+            </div>
+
+            {/* Font pair */}
+            <div>
+              <div className="label-mono text-foreground/40 mb-2">Font Pair</div>
+              <select
+                value={fontPair}
+                onChange={(e) => setField("fontPair", e.target.value as any)}
+                className="w-full bg-transparent border border-border rounded px-2 py-1 text-[11px] outline-none focus:border-accent"
+                style={{ color: "var(--foreground)" }}
+              >
+                {FONT_PAIRS.map(f => <option key={f.id} value={f.id} style={{ background: "#08070C" }}>{f.name}</option>)}
+              </select>
+            </div>
+
+            {/* Density */}
+            <div>
+              <div className="label-mono text-foreground/40 mb-2">Density</div>
+              <div className="flex gap-1">
+                {(["comfortable", "compact"] as const).map(d => (
+                  <button
+                    key={d}
+                    onClick={() => setField("density", d)}
+                    className={`px-2 py-0.5 rounded text-[11px] border transition-all ${density === d ? "border-accent/40 bg-accent/[0.08] text-foreground" : "border-transparent text-foreground/50 hover:text-foreground"}`}
+                  >
+                    {d === "comfortable" ? "Comfy" : "Compact"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Animation */}
+            <div>
+              <div className="label-mono text-foreground/40 mb-2">Animation</div>
+              <div className="flex gap-1">
+                {(["none", "subtle", "bold"] as const).map(a => (
+                  <button
+                    key={a}
+                    onClick={() => setField("animation", a)}
+                    className={`px-2 py-0.5 rounded text-[11px] border transition-all ${animation === a ? "border-accent/40 bg-accent/[0.08] text-foreground" : "border-transparent text-foreground/50 hover:text-foreground"}`}
+                  >
+                    {a === "none" ? "Off" : a === "subtle" ? "Subtle" : "Bold"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Custom CSS */}
+          <div className="mb-4">
+            <div className="label-mono text-foreground/40 mb-2">Custom CSS (advanced)</div>
+            <textarea
+              value={customCss}
+              onChange={(e) => setField("customCss", e.target.value)}
+              placeholder="/* Add custom styles here */"
+              rows={2}
+              className="w-full bg-transparent border border-border rounded px-2 py-1 text-[11px] font-mono outline-none focus:border-accent resize-none"
+              style={{ color: "var(--foreground)" }}
+            />
           </div>
 
           {/* Actions */}

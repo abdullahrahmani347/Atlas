@@ -12,6 +12,9 @@ import type {
   ToneId,
   HeroStyle,
   PageId,
+  FontPairId,
+  DensityId,
+  AnimationId,
 } from "@/lib/atlas/types";
 import { SECTION_TYPE_PLACEHOLDERS, slugify } from "@/lib/atlas/types";
 
@@ -33,6 +36,11 @@ interface PortfolioState {
   sections: CustomSection[];
   template: TemplateId;
   theme: ThemeId;
+  customColor: string | null;
+  fontPair: FontPairId;
+  density: DensityId;
+  animation: AnimationId;
+  customCss: string;
   dark: boolean;
   radius: number;
   fontSize: number;
@@ -101,6 +109,11 @@ const EMPTY_STATE = {
   sections: [] as CustomSection[],
   template: "editorial" as TemplateId,
   theme: "vermillion" as ThemeId,
+  customColor: null as string | null,
+  fontPair: "serif-sans" as FontPairId,
+  density: "comfortable" as DensityId,
+  animation: "subtle" as AnimationId,
+  customCss: "",
   dark: true,
   radius: 8,
   fontSize: 16,

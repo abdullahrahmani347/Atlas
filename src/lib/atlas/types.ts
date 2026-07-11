@@ -184,6 +184,19 @@ export const TEMPLATES: { id: TemplateId; name: string; description: string }[] 
   { id: "brutalist", name: "Brutalist", description: "Mono, sharp corners, high contrast, raw" },
 ];
 
+export type FontPairId = "serif-sans" | "sans-mono" | "serif-mono" | "all-sans" | "all-mono";
+
+export const FONT_PAIRS: { id: FontPairId; name: string; heading: string; body: string; description: string }[] = [
+  { id: "serif-sans", name: "Serif + Sans", heading: "'Instrument Serif', Georgia, serif", body: "Inter, system-ui, sans-serif", description: "Editorial classic — serif headings, sans body" },
+  { id: "sans-mono", name: "Sans + Mono", heading: "Inter, system-ui, sans-serif", body: "'JetBrains Mono', monospace", description: "Technical — sans headings, mono body" },
+  { id: "serif-mono", name: "Serif + Mono", heading: "'Instrument Serif', Georgia, serif", body: "'JetBrains Mono', monospace", description: "Brutalist editorial — serif headings, mono body" },
+  { id: "all-sans", name: "All Sans", heading: "Inter, system-ui, sans-serif", body: "Inter, system-ui, sans-serif", description: "Minimal modern — all sans-serif" },
+  { id: "all-mono", name: "All Mono", heading: "'JetBrains Mono', monospace", body: "'JetBrains Mono', monospace", description: "Terminal — all monospace" },
+];
+
+export type DensityId = "comfortable" | "compact";
+export type AnimationId = "none" | "subtle" | "bold";
+
 // ---------- Portfolio ----------
 
 export interface Portfolio {
@@ -192,18 +205,23 @@ export interface Portfolio {
   heroHeadline: string;
   heroSubhead: string;
   about: string;
-  aboutLong: string;       // Long-form bio for /about page
-  philosophy: string;      // Design philosophy for /about page
-  process: string;         // How I work for /about page
+  aboutLong: string;
+  philosophy: string;
+  process: string;
   projects: PortfolioProject[];
   skills: string[];
   cta: string;
-  email: string;           // Contact email for /contact page
-  location: string;        // Location for /contact page
-  availability: string;    // Availability status for /contact page
+  email: string;
+  location: string;
+  availability: string;
   sections: CustomSection[];
   template: TemplateId;
   theme: ThemeId;
+  customColor: string | null;
+  fontPair: FontPairId;
+  density: DensityId;
+  animation: AnimationId;
+  customCss: string;
   dark: boolean;
   radius: number;
   fontSize: number;

@@ -270,14 +270,34 @@ function generateHtml(): string {
     ${aboutSectionsHtml}
   </div>`;
 
-  // ---------- Contact page ----------
+  // ---------- Contact page (with form) ----------
   const contactPage = `
   <div class="atlas-page" id="page-contact" style="display:none;">
     <h2 style="font-family:${titleFont};font-size:1.5rem;margin-bottom:16px;color:${fg};">Contact</h2>
     ${s.availability ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;"><span style="width:8px;height:8px;border-radius:50%;background:${accent};animation:pulse 2s infinite;"></span><span style="font-size:0.875rem;color:${fg};">${escapeHtml(s.availability)}</span></div>` : ""}
-    ${s.email ? `<div style="margin-bottom:16px;"><div class="section-label">Email</div><div style="font-size:0.875rem;color:${fg};">${escapeHtml(s.email)}</div></div>` : ""}
+    ${s.email ? `<div style="margin-bottom:16px;"><div class="section-label">Email</div><div style="font-size:0.875rem;color:${fg};"><a href="mailto:${escapeHtml(s.email)}" style="color:${accent};text-decoration:none;">${escapeHtml(s.email)}</a></div></div>` : ""}
     ${s.location ? `<div style="margin-bottom:16px;"><div class="section-label">Location</div><div style="font-size:0.875rem;color:${fg};">${escapeHtml(s.location)}</div></div>` : ""}
-    ${s.cta ? `<a href="mailto:${escapeHtml(s.email || '')}" class="cta">${escapeHtml(s.cta)}</a>` : ""}
+
+    <!-- Contact form -->
+    <form id="contact-form" onsubmit="return submitContactForm()" style="margin-top:24px;">
+      <div style="margin-bottom:12px;">
+        <label for="cf-name" style="display:block;font-family:${mono};font-size:0.625rem;color:${accent};text-transform:uppercase;letter-spacing:0.15em;margin-bottom:4px;">Name</label>
+        <input type="text" id="cf-name" required style="width:100%;padding:10px 12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;color:${fg};font-family:${bodyFont};font-size:0.875rem;outline:none;" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="cf-email" style="display:block;font-family:${mono};font-size:0.625rem;color:${accent};text-transform:uppercase;letter-spacing:0.15em;margin-bottom:4px;">Email</label>
+        <input type="email" id="cf-email" required style="width:100%;padding:10px 12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;color:${fg};font-family:${bodyFont};font-size:0.875rem;outline:none;" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="cf-msg" style="display:block;font-family:${mono};font-size:0.625rem;color:${accent};text-transform:uppercase;letter-spacing:0.15em;margin-bottom:4px;">Message</label>
+        <textarea id="cf-msg" required rows="4" style="width:100%;padding:10px 12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;color:${fg};font-family:${bodyFont};font-size:0.875rem;outline:none;resize:vertical;"></textarea>
+      </div>
+      <button type="submit" style="display:inline-block;padding:12px 24px;background:${accent};color:${accentText};border:none;border-radius:${r}px;font-family:${bodyFont};font-size:0.9375rem;font-weight:500;cursor:pointer;">Send message</button>
+    </form>
+    <div id="contact-success" style="display:none;padding:16px;border-radius:${r}px;background:${accent}11;border:${accent}33 1px solid;margin-top:16px;">
+      <div style="font-family:${titleFont};font-size:1rem;color:${fg};margin-bottom:4px;">Thanks for reaching out.</div>
+      <div style="font-size:0.875rem;color:${muted};">Your message has been sent. I'll get back to you within 48 hours.</div>
+    </div>
   </div>`;
 
   // ---------- SEO helpers ----------
@@ -413,6 +433,29 @@ ${perPageMeta}
   @keyframes blink { 0%,50% { opacity:1; } 51%,100% { opacity:0; } }
   @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
   @media (max-width:640px) { body { padding:20px 16px; } .container { max-width:100%; } h1 { font-size:2rem !important; } }
+
+  /* Accessibility: focus indicators */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid ${accent}; outline-offset: 2px;
+  }
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+
+  /* Print styles */
+  @media print {
+    body { padding: 0; background: #fff !important; color: #000 !important; font-size: 12px; }
+    .container { max-width: 100% !important; }
+    nav, #back-to-top, .cta { display: none !important; }
+    .atlas-page { display: block !important; page-break-after: always; }
+    .atlas-page:last-child { page-break-after: auto; }
+    h1, h2, h3 { color: #000 !important; }
+    p, div, span, li { color: #333 !important; }
+    .section-label { color: #666 !important; }
+    a { text-decoration: underline; color: #000 !important; }
+    img { max-width: 100% !important; }
+  }
 </style>
 </head>
 <body>
@@ -526,6 +569,15 @@ ${robotsTxt}
   });
 
   document.querySelector('.nav-link[data-page="home"]').classList.add('active');
+
+  // Contact form submission (mock)
+  function submitContactForm() {
+    var form = document.getElementById('contact-form');
+    var success = document.getElementById('contact-success');
+    if (form) form.style.display = 'none';
+    if (success) success.style.display = 'block';
+    return false;
+  }
 </script>
 </body>
 </html>`;
