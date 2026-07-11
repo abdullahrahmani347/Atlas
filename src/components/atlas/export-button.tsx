@@ -280,6 +280,110 @@ function generateHtml(): string {
     ${s.cta ? `<a href="mailto:${escapeHtml(s.email || '')}" class="cta">${escapeHtml(s.cta)}</a>` : ""}
   </div>`;
 
+  // ---------- SEO helpers ----------
+
+  // Generate an OG image SVG as a data URI for a given title + subtitle
+  function ogImage(title: string, subtitle: string, label: string = "PORTFOLIO"): string {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="${cardBg}"/></linearGradient>
+    <radialGradient id="glow" cx="30%" cy="30%" r="60%"><stop offset="0%" stop-color="${accent}" stop-opacity="0.12"/><stop offset="100%" stop-color="${accent}" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <text x="80" y="120" font-family="monospace" font-size="14" fill="${accent}" letter-spacing="3" opacity="0.6">${escapeHtml(label)}</text>
+  <text x="80" y="320" font-family="serif" font-size="56" fill="${fg}">${escapeHtml(title.slice(0, 50))}</text>
+  <text x="80" y="390" font-family="serif" font-size="24" fill="${muted}" font-style="italic">${escapeHtml(subtitle.slice(0, 70))}</text>
+  <rect x="80" y="560" width="120" height="2" fill="${accent}" opacity="0.5"/>
+  <text x="80" y="595" font-family="monospace" font-size="12" fill="${muted}" letter-spacing="2">atlas.so</text>
+</svg>`;
+    return `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
+  }
+
+  const homeOgImage = ogImage(s.heroHeadline || "Portfolio", s.heroSubhead || s.about || "", "PORTFOLIO · BUILT WITH ATLAS");
+
+  // Per-project OG images
+  const projectOgImages: Record<string, string> = {};
+  s.projects.forEach(p => {
+    projectOgImages[p.slug] = ogImage(p.name, p.outcome || p.role || "", "CASE STUDY");
+  });
+
+  // JSON-LD Person schema (home page)
+  const personSchema = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: s.heroHeadline || s.title,
+    description: s.about || s.heroSubhead,
+    email: s.email ? `mailto:${s.email}` : undefined,
+    address: s.location ? { "@type": "PostalAddress", addressLocality: s.location } : undefined,
+    knowsAbout: s.skills,
+  });
+
+  // JSON-LD CreativeWork schema per project
+  const projectSchemas = s.projects.map(p => ({
+    slug: p.slug,
+    schema: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: p.name,
+      creator: { "@type": "Person", name: s.heroHeadline || s.title },
+      description: p.caseStudy?.problem || p.outcome,
+      about: p.role,
+    }),
+  }));
+
+  // JSON-LD BreadcrumbList per project
+  const breadcrumbSchemas = s.projects.map(p => ({
+    slug: p.slug,
+    schema: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "#home" },
+        { "@type": "ListItem", position: 2, name: "Work", item: "#work" },
+        { "@type": "ListItem", position: 3, name: p.name },
+      ],
+    }),
+  }));
+
+  // Sitemap XML (embedded as a comment + downloadable link)
+  const siteUrl = s.publishedSlug ? `https://atlas.so/${s.publishedSlug}` : "https://your-portfolio.com";
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${siteUrl}/#home</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>${siteUrl}/#work</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>${siteUrl}/#about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>${siteUrl}/#contact</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+${s.projects.map(p => `  <url><loc>${siteUrl}/#work/${p.slug}</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>`).join("\n")}
+</urlset>`;
+
+  const robotsTxt = `User-agent: *
+Allow: /
+Sitemap: ${siteUrl}/sitemap.xml`;
+
+  // Meta tags that update per page via JS
+  const perPageMeta = `
+  <meta property="og:title" id="og-title" content="${escapeHtml(s.heroHeadline || s.title)}" />
+  <meta property="og:description" id="og-desc" content="${escapeHtml(s.heroSubhead || s.about || '')}" />
+  <meta property="og:image" id="og-image" content="${homeOgImage}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="${escapeHtml(s.heroHeadline || 'Portfolio')}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" id="tw-title" content="${escapeHtml(s.heroHeadline || s.title)}" />
+  <meta name="twitter:description" id="tw-desc" content="${escapeHtml(s.heroSubhead || s.about || '')}" />
+  <meta name="twitter:image" id="tw-image" content="${homeOgImage}" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-family='serif'>${escapeHtml((s.heroHeadline || "A").charAt(0))}</text></svg>" />
+  <link rel="sitemap" type="application/xml" href="data:application/xml;base64,${btoa(sitemapXml)}" />
+  <script type="application/ld+json" id="ld-person">${personSchema}</script>`;
+
+  // Per-project JSON-LD scripts (hidden, activated on nav)
+  const projectLdScripts = s.projects.map(p => {
+    const ps = projectSchemas.find(x => x.slug === p.slug);
+    const bs = breadcrumbSchemas.find(x => x.slug === p.slug);
+    return `<script type="application/ld+json" id="ld-cs-${p.slug}" style="display:none;">${ps?.schema}</script>
+<script type="application/ld+json" id="ld-bc-${p.slug}" style="display:none;">${bs?.schema}</script>`;
+  }).join("\n  ");
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -287,6 +391,9 @@ function generateHtml(): string {
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${escapeHtml(s.heroHeadline || s.title)}</title>
 <meta name="description" content="${escapeHtml(s.heroSubhead || s.about || '')}" />
+<meta name="author" content="${escapeHtml(s.heroHeadline || s.title)}" />
+<meta name="keywords" content="${escapeHtml(s.skills.join(', '))}" />
+${perPageMeta}
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -320,16 +427,61 @@ function generateHtml(): string {
 
   <footer>Built with Atlas</footer>
 </div>
+${projectLdScripts}
+<!-- sitemap.xml (download and host at your domain root):
+${sitemapXml}
+-->
+<!-- robots.txt (download and host at your domain root):
+${robotsTxt}
+-->
 <div id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;bottom:24px;right:24px;width:40px;height:40px;border-radius:50%;background:${accent};color:${accentText};display:none;align-items:center;justify-content:center;cursor:pointer;font-size:1.125rem;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:100;">↑</div>
 <script>
+  // Per-project OG images for JS-based meta updates
+  var projectOg = ${JSON.stringify(projectOgImages)};
+  var projectTitles = ${JSON.stringify(Object.fromEntries(s.projects.map((p) => [p.slug, p.name])))};
+  var projectDescs = ${JSON.stringify(Object.fromEntries(s.projects.map((p) => [p.slug, p.outcome || p.role || ""])))};
+
   function atlasNav(page, slug) {
     document.querySelectorAll('.atlas-page').forEach(function(el) { el.style.display = 'none'; });
     if (page === 'case-study' && slug) {
       var el = document.getElementById('page-cs-' + slug);
       if (el) el.style.display = 'block';
+      // Update meta tags for this case study
+      var title = projectTitles[slug] || 'Case Study';
+      var desc = projectDescs[slug] || '';
+      var ogImg = projectOg[slug] || '';
+      document.title = title + ' — Case Study';
+      document.getElementById('og-title').setAttribute('content', title);
+      document.getElementById('og-desc').setAttribute('content', desc);
+      document.getElementById('og-image').setAttribute('content', ogImg);
+      document.getElementById('tw-title').setAttribute('content', title);
+      document.getElementById('tw-desc').setAttribute('content', desc);
+      document.getElementById('tw-image').setAttribute('content', ogImg);
+      // Show project-specific JSON-LD
+      document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s) { s.style.display = 'none'; });
+      var ldCs = document.getElementById('ld-cs-' + slug);
+      var ldBc = document.getElementById('ld-bc-' + slug);
+      if (ldCs) ldCs.style.display = '';
+      if (ldBc) ldBc.style.display = '';
+      var ldPerson = document.getElementById('ld-person');
+      if (ldPerson) ldPerson.style.display = '';
     } else {
       var el = document.getElementById('page-' + page);
       if (el) el.style.display = 'block';
+      // Restore home/page meta
+      var pageTitles = { home: '${escapeHtml(s.heroHeadline || s.title)}', work: 'Selected Work — ${escapeHtml(s.heroHeadline || s.title)}', about: 'About — ${escapeHtml(s.heroHeadline || s.title)}', contact: 'Contact — ${escapeHtml(s.heroHeadline || s.title)}' };
+      var pageDescs = { home: '${escapeHtml(s.heroSubhead || s.about || '')}', work: 'Selected work and case studies.', about: '${escapeHtml(s.aboutLong || s.about || '')}', contact: 'Get in touch.' };
+      document.title = pageTitles[page] || '${escapeHtml(s.heroHeadline || s.title)}';
+      document.getElementById('og-title').setAttribute('content', pageTitles[page] || '${escapeHtml(s.heroHeadline || s.title)}');
+      document.getElementById('og-desc').setAttribute('content', pageDescs[page] || '');
+      document.getElementById('og-image').setAttribute('content', '${homeOgImage}');
+      document.getElementById('tw-title').setAttribute('content', pageTitles[page] || '${escapeHtml(s.heroHeadline || s.title)}');
+      document.getElementById('tw-desc').setAttribute('content', pageDescs[page] || '');
+      document.getElementById('tw-image').setAttribute('content', '${homeOgImage}');
+      // Show only Person schema
+      document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s) { s.style.display = 'none'; });
+      var ldPerson = document.getElementById('ld-person');
+      if (ldPerson) ldPerson.style.display = '';
     }
     document.querySelectorAll('.nav-link').forEach(function(link) {
       link.classList.remove('active');
@@ -340,7 +492,6 @@ function generateHtml(): string {
     window.scrollTo(0, 0);
   }
 
-  // Work page search
   function searchWork() {
     var q = document.getElementById('work-search').value.toLowerCase();
     var cards = document.querySelectorAll('.work-card');
@@ -348,55 +499,32 @@ function generateHtml(): string {
       var name = card.getAttribute('data-name') || '';
       var role = card.getAttribute('data-role') || '';
       var tags = card.getAttribute('data-tags') || '';
-      if (name.indexOf(q) !== -1 || role.indexOf(q) !== -1 || tags.indexOf(q) !== -1) {
-        card.style.display = '';
-      } else {
-        card.style.display = 'none';
-      }
+      if (name.indexOf(q) !== -1 || role.indexOf(q) !== -1 || tags.indexOf(q) !== -1) { card.style.display = ''; }
+      else { card.style.display = 'none'; }
     });
   }
 
-  // Work page filter
   var currentFilter = 'all';
   function filterWork(domain) {
     currentFilter = domain;
-    // Update button styles
     document.querySelectorAll('.filter-btn').forEach(function(btn) {
-      btn.style.background = 'transparent';
-      btn.style.color = '${muted}';
-      btn.style.border = '${border} 1px solid';
-      btn.classList.remove('active');
+      btn.style.background = 'transparent'; btn.style.color = '${muted}'; btn.style.border = '${border} 1px solid'; btn.classList.remove('active');
     });
     var activeBtn = document.getElementById('filter-' + domain);
-    if (activeBtn) {
-      activeBtn.style.background = '${accent}22';
-      activeBtn.style.color = '${accent}';
-      activeBtn.style.border = '${accent}44 1px solid';
-      activeBtn.classList.add('active');
-    }
-    // Filter cards
+    if (activeBtn) { activeBtn.style.background = '${accent}22'; activeBtn.style.color = '${accent}'; activeBtn.style.border = '${accent}44 1px solid'; activeBtn.classList.add('active'); }
     var cards = document.querySelectorAll('.work-card');
     cards.forEach(function(card) {
       var tags = (card.getAttribute('data-tags') || '').split(',');
-      if (domain === 'all' || tags.indexOf(domain) !== -1) {
-        card.style.display = '';
-      } else {
-        card.style.display = 'none';
-      }
+      if (domain === 'all' || tags.indexOf(domain) !== -1) { card.style.display = ''; }
+      else { card.style.display = 'none'; }
     });
   }
 
-  // Back to top button
   window.addEventListener('scroll', function() {
     var btn = document.getElementById('back-to-top');
-    if (window.scrollY > 400) {
-      btn.style.display = 'flex';
-    } else {
-      btn.style.display = 'none';
-    }
+    if (window.scrollY > 400) { btn.style.display = 'flex'; } else { btn.style.display = 'none'; }
   });
 
-  // Set initial active nav
   document.querySelector('.nav-link[data-page="home"]').classList.add('active');
 </script>
 </body>
