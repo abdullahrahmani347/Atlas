@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { usePortfolioStore } from "@/store/portfolio-store";
 import EditableText from "./editable-text";
 import ProjectThumbnail from "./project-thumbnail";
@@ -157,35 +158,21 @@ export default function MultiPagePreview({
         </div>
       )}
 
-      {/* WORK PAGE */}
+      {/* WORK PAGE — with filtering & search */}
       {currentPage === "work" && (
-        <div>
-          <div className="mb-5">
-            <h3 className="font-serif text-2xl mb-1" style={{ color: previewFg, fontFamily: titleFont }}>Selected Work</h3>
-            <p className="text-sm" style={{ color: previewMuted, fontFamily: bodyFont }}>Click a project to view the full case study.</p>
-          </div>
-          <div className={template === "grid" ? "grid grid-cols-2 gap-2" : "space-y-2"}>
-            {projects.map((p, i) => (
-              <button
-                key={i}
-                onClick={() => navigateTo("case-study", p.slug)}
-                className="group relative p-3 text-left transition-colors hover:bg-foreground/[0.03]"
-                style={{ borderRadius: radius, background: cardBg, border: `1px solid ${previewBorder}` }}
-              >
-                {template !== "minimal" && template !== "brutalist" && p.thumbnail && (
-                  <img src={p.thumbnail} alt={p.name} className="w-full aspect-[4/3] object-cover mb-2" style={{ borderRadius: Math.max(radius - 2, 0) }} />
-                )}
-                <div className="font-serif text-base" style={{ color: previewFg, fontFamily: titleFont }}>{p.name}</div>
-                <div className="text-[11px] mt-0.5" style={{ color: previewMuted, fontFamily: bodyFont }}>{p.role}</div>
-                {p.outcome && <div className="text-[11px] mt-1" style={{ color: previewMuted, fontFamily: bodyFont }}>{p.outcome}</div>}
-                <div className="label-mono mt-2 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: theme.primary, fontSize: "9px" }}>View case study →</div>
-              </button>
-            ))}
-            {projects.length === 0 && (
-              <div className="text-center py-8 label-mono text-foreground/30">No projects yet. Use the chat to generate some.</div>
-            )}
-          </div>
-        </div>
+        <WorkPageWithFilters
+          projects={projects}
+          template={template}
+          theme={theme}
+          radius={radius}
+          previewFg={previewFg}
+          previewMuted={previewMuted}
+          previewBorder={previewBorder}
+          cardBg={cardBg}
+          titleFont={titleFont}
+          bodyFont={bodyFont}
+          navigateTo={navigateTo}
+        />
       )}
 
       {/* CASE STUDY PAGE */}
@@ -354,16 +341,24 @@ export default function MultiPagePreview({
               </div>
             )}
 
-            {/* Prev/Next */}
-            <div className="flex items-center justify-between mt-6 pt-4 border-t" style={{ borderColor: previewBorder }}>
+            {/* Prev/Next with covers */}
+            <div className="grid grid-cols-2 gap-3 mt-6 pt-4 border-t" style={{ borderColor: previewBorder }}>
               {idx > 0 ? (
-                <button onClick={() => navigateTo("case-study", projects[idx - 1].slug)} className="label-mono hover:text-accent transition-colors" style={{ color: previewMuted }}>
-                  ← {projects[idx - 1].name}
+                <button onClick={() => navigateTo("case-study", projects[idx - 1].slug)} className="flex items-center gap-2 p-2.5 rounded-lg text-left hover:bg-foreground/[0.03] transition-colors" style={{ background: cardBg, border: `1px solid ${previewBorder}` }}>
+                  {projects[idx - 1].thumbnail && <img src={projects[idx - 1].thumbnail} alt="" className="w-10 h-10 object-cover rounded flex-shrink-0" />}
+                  <div className="min-w-0">
+                    <div className="label-mono text-[8px]" style={{ color: previewMuted }}>← Previous</div>
+                    <div className="text-xs truncate" style={{ color: previewFg, fontFamily: bodyFont }}>{projects[idx - 1].name}</div>
+                  </div>
                 </button>
               ) : <div />}
               {idx < projects.length - 1 ? (
-                <button onClick={() => navigateTo("case-study", projects[idx + 1].slug)} className="label-mono hover:text-accent transition-colors" style={{ color: previewMuted }}>
-                  {projects[idx + 1].name} →
+                <button onClick={() => navigateTo("case-study", projects[idx + 1].slug)} className="flex items-center gap-2 p-2.5 rounded-lg text-right hover:bg-foreground/[0.03] transition-colors justify-end" style={{ background: cardBg, border: `1px solid ${previewBorder}` }}>
+                  <div className="min-w-0">
+                    <div className="label-mono text-[8px]" style={{ color: previewMuted }}>Next →</div>
+                    <div className="text-xs truncate" style={{ color: previewFg, fontFamily: bodyFont }}>{projects[idx + 1].name}</div>
+                  </div>
+                  {projects[idx + 1].thumbnail && <img src={projects[idx + 1].thumbnail} alt="" className="w-10 h-10 object-cover rounded flex-shrink-0" />}
                 </button>
               ) : <div />}
             </div>
@@ -682,4 +677,177 @@ function parseMetrics(metricsStr: string): { prefix: string; value: string; suff
     }
     return { prefix: "", value: part, suffix: "", label: "" };
   });
+}
+
+// ---------- Work Page with Filtering & Search ----------
+
+function WorkPageWithFilters({
+  projects,
+  template,
+  theme,
+  radius,
+  previewFg,
+  previewMuted,
+  previewBorder,
+  cardBg,
+  titleFont,
+  bodyFont,
+  navigateTo,
+}: {
+  projects: any[];
+  template: string;
+  theme: { primary: string; accent: string };
+  radius: number;
+  previewFg: string;
+  previewMuted: string;
+  previewBorder: string;
+  cardBg: string;
+  titleFont: string;
+  bodyFont: string;
+  navigateTo: (page: any, slug?: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [filterDomain, setFilterDomain] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"default" | "name" | "role">("default");
+
+  // Extract domains from project tags
+  const domains = Array.from(new Set(projects.flatMap(p => p.tags || []).filter(Boolean)));
+
+  // Filter + sort
+  let filtered = projects;
+  if (filterDomain !== "all") {
+    filtered = filtered.filter(p => (p.tags || []).includes(filterDomain));
+  }
+  if (search.trim()) {
+    const q = search.toLowerCase();
+    filtered = filtered.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.role.toLowerCase().includes(q) ||
+      (p.outcome || "").toLowerCase().includes(q)
+    );
+  }
+  if (sortBy === "name") {
+    filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortBy === "role") {
+    filtered = [...filtered].sort((a, b) => a.role.localeCompare(b.role));
+  }
+
+  return (
+    <div>
+      <div className="mb-4">
+        <h3 className="font-serif text-2xl mb-1" style={{ color: previewFg, fontFamily: titleFont }}>Selected Work</h3>
+        <p className="text-sm" style={{ color: previewMuted, fontFamily: bodyFont }}>Click a project to view the full case study.</p>
+      </div>
+
+      {/* Search + Filters */}
+      {projects.length > 0 && (
+        <div className="mb-4 space-y-2">
+          {/* Search */}
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search projects…"
+            className="w-full px-3 py-1.5 rounded-lg text-xs outline-none"
+            style={{
+              background: cardBg,
+              border: `1px solid ${previewBorder}`,
+              color: previewFg,
+              fontFamily: bodyFont,
+            }}
+          />
+
+          {/* Domain filters + sort */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {domains.length > 0 && (
+              <>
+                <button
+                  onClick={() => setFilterDomain("all")}
+                  className="px-2 py-0.5 rounded-full text-[10px] transition-all"
+                  style={{
+                    background: filterDomain === "all" ? `${theme.primary}22` : "transparent",
+                    color: filterDomain === "all" ? theme.primary : previewMuted,
+                    border: `1px solid ${filterDomain === "all" ? theme.primary + "44" : previewBorder}`,
+                  }}
+                >
+                  All
+                </button>
+                {domains.map(d => (
+                  <button
+                    key={d}
+                    onClick={() => setFilterDomain(d)}
+                    className="px-2 py-0.5 rounded-full text-[10px] transition-all"
+                    style={{
+                      background: filterDomain === d ? `${theme.primary}22` : "transparent",
+                      color: filterDomain === d ? theme.primary : previewMuted,
+                      border: `1px solid ${filterDomain === d ? theme.primary + "44" : previewBorder}`,
+                    }}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </>
+            )}
+            <div className="ml-auto flex items-center gap-1">
+              <span className="label-mono text-[9px]" style={{ color: previewMuted }}>Sort:</span>
+              <button
+                onClick={() => setSortBy("default")}
+                className="px-1.5 py-0.5 rounded text-[9px] transition-colors"
+                style={{ color: sortBy === "default" ? theme.primary : previewMuted }}
+              >
+                Default
+              </button>
+              <button
+                onClick={() => setSortBy("name")}
+                className="px-1.5 py-0.5 rounded text-[9px] transition-colors"
+                style={{ color: sortBy === "name" ? theme.primary : previewMuted }}
+              >
+                Name
+              </button>
+              <button
+                onClick={() => setSortBy("role")}
+                className="px-1.5 py-0.5 rounded text-[9px] transition-colors"
+                style={{ color: sortBy === "role" ? theme.primary : previewMuted }}
+              >
+                Role
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Project grid */}
+      <div className={template === "grid" ? "grid grid-cols-2 gap-2" : "space-y-2"}>
+        {filtered.map((p, i) => (
+          <button
+            key={i}
+            onClick={() => navigateTo("case-study", p.slug)}
+            className="group relative p-3 text-left transition-colors hover:bg-foreground/[0.03]"
+            style={{ borderRadius: radius, background: cardBg, border: `1px solid ${previewBorder}` }}
+          >
+            {template !== "minimal" && template !== "brutalist" && p.thumbnail && (
+              <img src={p.thumbnail} alt={p.name} className="w-full aspect-[4/3] object-cover mb-2" style={{ borderRadius: Math.max(radius - 2, 0) }} />
+            )}
+            <div className="font-serif text-base" style={{ color: previewFg, fontFamily: titleFont }}>{p.name}</div>
+            <div className="text-[11px] mt-0.5" style={{ color: previewMuted, fontFamily: bodyFont }}>{p.role}</div>
+            {p.outcome && <div className="text-[11px] mt-1" style={{ color: previewMuted, fontFamily: bodyFont }}>{p.outcome}</div>}
+            {p.tags && p.tags.length > 0 && (
+              <div className="flex gap-1 mt-1.5">
+                {p.tags.map((t: string) => (
+                  <span key={t} className="px-1.5 py-0.5 text-[8px] rounded font-mono" style={{ background: `${theme.primary}15`, color: theme.primary }}>{t}</span>
+                ))}
+              </div>
+            )}
+            <div className="label-mono mt-2 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: theme.primary, fontSize: "9px" }}>View case study →</div>
+          </button>
+        ))}
+        {filtered.length === 0 && projects.length > 0 && (
+          <div className="text-center py-6 label-mono text-foreground/30">No projects match your search.</div>
+        )}
+        {projects.length === 0 && (
+          <div className="text-center py-8 label-mono text-foreground/30">No projects yet. Use the chat to generate some.</div>
+        )}
+      </div>
+    </div>
+  );
 }

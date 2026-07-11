@@ -100,24 +100,36 @@ function generateHtml(): string {
     ${s.cta ? `<a href="#contact" onclick="atlasNav('contact')" class="cta">${escapeHtml(s.cta)}</a>` : ""}
   </div>`;
 
-  // ---------- Work page ----------
+  // ---------- Work page (with search + filter) ----------
+  const projectTags = Array.from(new Set(s.projects.flatMap(p => p.tags || []).filter(Boolean)));
   const workProjects = s.projects.map((p) => {
     const thumb = p.thumbnail ? `<img src="${p.thumbnail}" alt="${escapeHtml(p.name)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:${r}px;margin-bottom:8px;" />` : "";
+    const tags = (p.tags || []).map((t: string) => `<span style="padding:2px 6px;font-family:${mono};font-size:0.5rem;border-radius:4px;background:${accent}15;color:${accent};">${escapeHtml(t)}</span>`).join(" ");
     return `
-    <a onclick="atlasNav('case-study','${escapeHtml(p.slug)}')" style="display:block;padding:12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;cursor:pointer;text-decoration:none;">
+    <a onclick="atlasNav('case-study','${escapeHtml(p.slug)}')" class="work-card" data-name="${escapeHtml(p.name.toLowerCase())}" data-role="${escapeHtml(p.role.toLowerCase())}" data-tags="${escapeHtml((p.tags || []).join(","))}" style="display:block;padding:12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;cursor:pointer;text-decoration:none;">
       ${thumb}
       <div style="font-family:${titleFont};font-size:1rem;color:${fg};">${escapeHtml(p.name)}</div>
       <div style="font-size:0.6875rem;color:${muted};">${escapeHtml(p.role)}</div>
       ${p.outcome ? `<div style="font-size:0.6875rem;color:${muted};margin-top:4px;">${escapeHtml(p.outcome)}</div>` : ""}
+      ${tags ? `<div style="display:flex;gap:4px;margin-top:6px;">${tags}</div>` : ""}
       <div style="font-family:${mono};font-size:0.5625rem;color:${accent};margin-top:8px;">View case study →</div>
     </a>`;
   }).join("");
 
+  const domainFilters = projectTags.length > 0
+    ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;">
+        <button onclick="filterWork('all')" id="filter-all" class="filter-btn active" style="padding:2px 8px;border-radius:999px;font-size:0.625rem;border:${accent}44 1px solid;background:${accent}22;color:${accent};cursor:pointer;">All</button>
+        ${projectTags.map(t => `<button onclick="filterWork('${escapeHtml(t)}')" id="filter-${escapeHtml(t)}" class="filter-btn" style="padding:2px 8px;border-radius:999px;font-size:0.625rem;border:${border} 1px solid;color:${muted};cursor:pointer;">${escapeHtml(t)}</button>`).join("")}
+      </div>`
+    : "";
+
   const workPage = `
   <div class="atlas-page" id="page-work" style="display:none;">
     <h2 style="font-family:${titleFont};font-size:1.5rem;margin-bottom:4px;color:${fg};">Selected Work</h2>
-    <p style="font-size:0.875rem;color:${muted};margin-bottom:24px;">Click a project to view the full case study.</p>
-    <div style="display:${s.template === "grid" ? "grid" : "flex"};${s.template === "grid" ? "grid-template-columns:repeat(auto-fill,minmax(280px,1fr));" : "flex-direction:column;"}gap:12px;">
+    <p style="font-size:0.875rem;color:${muted};margin-bottom:16px;">Click a project to view the full case study.</p>
+    <input type="text" id="work-search" onkeyup="searchWork()" placeholder="Search projects…" style="width:100%;padding:8px 12px;border-radius:${r}px;background:${cardBg};border:${border} 1px solid;color:${fg};font-size:0.75rem;margin-bottom:12px;outline:none;" />
+    ${domainFilters}
+    <div id="work-grid" style="display:${s.template === "grid" ? "grid" : "flex"};${s.template === "grid" ? "grid-template-columns:repeat(auto-fill,minmax(280px,1fr));" : "flex-direction:column;"}gap:12px;">
       ${workProjects || '<p style="color:' + muted + ';">No projects yet.</p>'}
     </div>
   </div>`;
@@ -308,11 +320,10 @@ function generateHtml(): string {
 
   <footer>Built with Atlas</footer>
 </div>
+<div id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="position:fixed;bottom:24px;right:24px;width:40px;height:40px;border-radius:50%;background:${accent};color:${accentText};display:none;align-items:center;justify-content:center;cursor:pointer;font-size:1.125rem;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:100;">↑</div>
 <script>
   function atlasNav(page, slug) {
-    // Hide all pages
     document.querySelectorAll('.atlas-page').forEach(function(el) { el.style.display = 'none'; });
-    // Show target page
     if (page === 'case-study' && slug) {
       var el = document.getElementById('page-cs-' + slug);
       if (el) el.style.display = 'block';
@@ -320,16 +331,71 @@ function generateHtml(): string {
       var el = document.getElementById('page-' + page);
       if (el) el.style.display = 'block';
     }
-    // Update nav active state
     document.querySelectorAll('.nav-link').forEach(function(link) {
       link.classList.remove('active');
       if (link.getAttribute('data-page') === page || (page === 'case-study' && link.getAttribute('data-page') === 'work')) {
         link.classList.add('active');
       }
     });
-    // Scroll to top
     window.scrollTo(0, 0);
   }
+
+  // Work page search
+  function searchWork() {
+    var q = document.getElementById('work-search').value.toLowerCase();
+    var cards = document.querySelectorAll('.work-card');
+    cards.forEach(function(card) {
+      var name = card.getAttribute('data-name') || '';
+      var role = card.getAttribute('data-role') || '';
+      var tags = card.getAttribute('data-tags') || '';
+      if (name.indexOf(q) !== -1 || role.indexOf(q) !== -1 || tags.indexOf(q) !== -1) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Work page filter
+  var currentFilter = 'all';
+  function filterWork(domain) {
+    currentFilter = domain;
+    // Update button styles
+    document.querySelectorAll('.filter-btn').forEach(function(btn) {
+      btn.style.background = 'transparent';
+      btn.style.color = '${muted}';
+      btn.style.border = '${border} 1px solid';
+      btn.classList.remove('active');
+    });
+    var activeBtn = document.getElementById('filter-' + domain);
+    if (activeBtn) {
+      activeBtn.style.background = '${accent}22';
+      activeBtn.style.color = '${accent}';
+      activeBtn.style.border = '${accent}44 1px solid';
+      activeBtn.classList.add('active');
+    }
+    // Filter cards
+    var cards = document.querySelectorAll('.work-card');
+    cards.forEach(function(card) {
+      var tags = (card.getAttribute('data-tags') || '').split(',');
+      if (domain === 'all' || tags.indexOf(domain) !== -1) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Back to top button
+  window.addEventListener('scroll', function() {
+    var btn = document.getElementById('back-to-top');
+    if (window.scrollY > 400) {
+      btn.style.display = 'flex';
+    } else {
+      btn.style.display = 'none';
+    }
+  });
+
   // Set initial active nav
   document.querySelector('.nav-link[data-page="home"]').classList.add('active');
 </script>
