@@ -190,11 +190,29 @@ function parseProjectSegment(segment: string): {
   // Only create caseStudy if we have at least problem or approach
   const hasCaseStudy = problem || approach || metrics || reflection || keyDecisions.length > 0;
 
+  // Auto-generate tags from project content
+  const projectText = `${name} ${role} ${outcome} ${problem} ${approach} ${metrics}`.toLowerCase();
+  const tagKeywords: Record<string, string[]> = {
+    "Design": ["design", "ux", "ui", "figma", "brand", "visual", "identity", "typography"],
+    "Engineering": ["engineer", "develop", "code", "api", "react", "node", "python", "backend", "frontend"],
+    "Fintech": ["fintech", "finance", "payment", "checkout", "banking", "transaction"],
+    "Health": ["health", "medical", "healthcare", "patient", "wellness"],
+    "Media": ["media", "content", "video", "audio", "streaming", "publishing"],
+    "Commerce": ["commerce", "retail", "shop", "store", "marketplace"],
+  };
+  const tags: string[] = [];
+  for (const [tag, keywords] of Object.entries(tagKeywords)) {
+    if (keywords.some(k => projectText.includes(k))) {
+      tags.push(tag);
+    }
+  }
+
   return {
     name,
     role,
     outcome,
     slug: slugify(name),
+    tags: tags.length > 0 ? tags : undefined,
     caseStudy: hasCaseStudy
       ? {
           problem: problem || "",

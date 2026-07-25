@@ -18,21 +18,37 @@ function escapeHtml(s: string): string {
 function generateHtml(): string {
   const s = usePortfolioStore.getState();
   const theme = THEMES[s.theme];
+  // Override with custom color
+  const accent = s.customColor || theme.primary;
+  const accentText = accent === "#F2EFE6" ? "#08070C" : "#F2EFE6";
+
+  // Font pair
+  const fontPairs: Record<string, { heading: string; body: string }> = {
+    "serif-sans": { heading: "'Instrument Serif', Georgia, serif", body: "Inter, system-ui, sans-serif" },
+    "sans-mono": { heading: "Inter, system-ui, sans-serif", body: "'JetBrains Mono', monospace" },
+    "serif-mono": { heading: "'Instrument Serif', Georgia, serif", body: "'JetBrains Mono', monospace" },
+    "all-sans": { heading: "Inter, system-ui, sans-serif", body: "Inter, system-ui, sans-serif" },
+    "all-mono": { heading: "'JetBrains Mono', monospace", body: "'JetBrains Mono', monospace" },
+  };
+  const fp = fontPairs[s.fontPair] || fontPairs["serif-sans"];
   const bg = s.dark ? "#08070C" : "#F5F2EC";
   const fg = s.dark ? "#F2EFE6" : "#08070C";
   const muted = s.dark ? "#8A8794" : "#525258";
   const border = s.dark ? "rgba(242,239,230,0.08)" : "rgba(8,7,12,0.10)";
   const cardBg = s.dark ? "rgba(242,239,230,0.015)" : "rgba(8,7,12,0.015)";
-  const serif = `'Instrument Serif', Georgia, serif`;
-  const sans = `Inter, system-ui, sans-serif`;
+  const serif = fp.heading;
+  const sans = fp.body;
   const mono = `'JetBrains Mono', monospace`;
   const r = s.radius;
   const titleFont = s.template === "brutalist" ? mono : serif;
   const bodyFont = s.template === "brutalist" ? mono : sans;
   const titleSize = s.template === "minimal" ? "2.5rem" : s.template === "brutalist" ? "2rem" : "3.5rem";
   const containerMax = s.template === "minimal" ? "560px" : "760px";
-  const accent = theme.primary;
-  const accentText = theme.primary === "#F2EFE6" ? "#08070C" : "#F2EFE6";
+
+  // Density affects spacing
+  const densityMult = s.density === "compact" ? 0.7 : 1;
+  const sectionGap = `${40 * densityMult}px`;
+  const cardPad = `${20 * densityMult}px`;
 
   // ---------- Nav ----------
   const navHtml = `
@@ -456,6 +472,12 @@ ${perPageMeta}
     a { text-decoration: underline; color: #000 !important; }
     img { max-width: 100% !important; }
   }
+
+  /* Density */
+  section { margin-top: ${sectionGap}; }
+
+  /* Custom CSS from user */
+  ${s.customCss || ""}
 </style>
 </head>
 <body>

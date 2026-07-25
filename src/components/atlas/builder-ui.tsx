@@ -35,6 +35,7 @@ import SkillSuggestions from "./skill-suggestions";
 import MultiPagePreview from "./multi-page-preview";
 import { usePortfolioStore } from "@/store/portfolio-store";
 import { THEMES, TEMPLATES, TONES, HERO_STYLES, FONT_PAIRS, type TemplateId, type ThemeId, type ToneId, type HeroStyle, type FontPairId, type DensityId, type AnimationId } from "@/lib/atlas/types";
+import { Smartphone, Tablet, Monitor } from "lucide-react";
 
 interface Msg {
   role: "user" | "assistant";
@@ -100,7 +101,16 @@ export default function BuilderUI() {
     createPortfolio,
   } = usePortfolioStore();
 
-  const theme = THEMES[themeId];
+  const baseTheme = THEMES[themeId];
+  // Override with custom color if set
+  const theme = customColor
+    ? { ...baseTheme, primary: customColor }
+    : baseTheme;
+
+  // Font pair override
+  const fontPairData = FONT_PAIRS.find(f => f.id === fontPair) || FONT_PAIRS[0];
+  const titleFont = fontPairData.heading;
+  const bodyFont = fontPairData.body;
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -224,8 +234,11 @@ export default function BuilderUI() {
   const previewFg = dark ? "#F2EFE6" : "#08070C";
   const previewMuted = dark ? "#8A8794" : "#525258";
   const previewBorder = dark ? "rgba(242, 239, 230, 0.08)" : "rgba(8, 7, 12, 0.10)";
-  const titleFont = template === "brutalist" ? "var(--font-mono)" : "var(--font-serif)";
-  const bodyFont = template === "brutalist" ? "var(--font-mono)" : "var(--font-sans)";
+
+  // Device preview state
+  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  const deviceWidth = device === "mobile" ? "390px" : device === "tablet" ? "768px" : "100%";
+  const deviceScale = device === "mobile" ? 0.85 : device === "tablet" ? 0.9 : 1;
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 lg:gap-5 p-4 sm:p-6 max-w-[1600px] mx-auto h-[calc(100svh-57px)]">
@@ -579,13 +592,37 @@ export default function BuilderUI() {
               </span>
               <AnalyticsPill />
             </div>
-            <div className="flex gap-1">
-              <span className="w-2 h-2 rounded-full" style={{ background: "#E5484D66" }} />
-              <span className="w-2 h-2 rounded-full" style={{ background: "#FFB80066" }} />
-              <span className="w-2 h-2 rounded-full" style={{ background: "#2DD4BF66" }} />
+            <div className="flex items-center gap-2">
+              {/* Device toggle */}
+              <div className="flex items-center gap-0.5 mr-2">
+                {([
+                  { id: "desktop" as const, icon: Monitor },
+                  { id: "tablet" as const, icon: Tablet },
+                  { id: "mobile" as const, icon: Smartphone },
+                ]).map(d => {
+                  const Icon = d.icon;
+                  return (
+                    <button
+                      key={d.id}
+                      onClick={() => setDevice(d.id)}
+                      className={`w-6 h-6 rounded flex items-center justify-center transition-colors ${device === d.id ? "text-accent" : "text-foreground/30 hover:text-foreground/60"}`}
+                      aria-label={d.id}
+                    >
+                      <Icon className="w-3 h-3" />
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex gap-1">
+                <span className="w-2 h-2 rounded-full" style={{ background: "#E5484D66" }} />
+                <span className="w-2 h-2 rounded-full" style={{ background: "#FFB80066" }} />
+                <span className="w-2 h-2 rounded-full" style={{ background: "#2DD4BF66" }} />
+              </div>
             </div>
           </div>
 
+          {/* Device frame */}
+          <div style={{ maxWidth: deviceWidth, margin: "0 auto", transition: "max-width 0.3s ease" }}>
           <MultiPagePreview
             previewBg={previewBg}
             previewFg={previewFg}
@@ -600,8 +637,9 @@ export default function BuilderUI() {
             dark={dark}
             heroStyle={heroStyle}
           />
+          </div>
 
-          {/* Skills editor */}
+          {/* Skills editor (outside device frame — always full width) */}
           <div className="mt-5 pt-4 border-t" style={{ borderColor: previewBorder }}>
             <div className="label-mono mb-2" style={{ color: theme.primary }}>Skills</div>
             <div className="flex flex-wrap gap-1.5 items-center">
