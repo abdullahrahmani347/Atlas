@@ -14,7 +14,6 @@ function slugify(s: string): string {
 }
 
 function generateUniqueSlug(base: string): string {
-  // Append a short random suffix to avoid collisions
   const suffix = Math.random().toString(36).slice(2, 6);
   return `${base || "portfolio"}-${suffix}`;
 }
@@ -36,7 +35,7 @@ export async function POST(req: NextRequest) {
     if (portfolio.publishedSlug) {
       return NextResponse.json({
         slug: portfolio.publishedSlug,
-        url: `atlas.so/${portfolio.publishedSlug}`,
+        url: `/p/${portfolio.publishedSlug}`,
         publishedAt: portfolio.publishedAt,
         alreadyPublished: true,
       });
@@ -56,7 +55,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       slug: updated.publishedSlug,
-      url: `atlas.so/${updated.publishedSlug}`,
+      url: `/p/${updated.publishedSlug}`,
       publishedAt: updated.publishedAt,
       alreadyPublished: false,
     });
@@ -66,7 +65,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// GET — retrieve a published portfolio by slug (for the "view live" link)
+// GET — retrieve a published portfolio by slug
 export async function GET(req: NextRequest) {
   try {
     const slug = req.nextUrl.searchParams.get("slug");
