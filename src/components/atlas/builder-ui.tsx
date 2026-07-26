@@ -35,7 +35,7 @@ import SkillSuggestions from "./skill-suggestions";
 import MultiPagePreview from "./multi-page-preview";
 import { usePortfolioStore } from "@/store/portfolio-store";
 import { THEMES, TEMPLATES, TONES, HERO_STYLES, FONT_PAIRS, type TemplateId, type ThemeId, type ToneId, type HeroStyle, type FontPairId, type DensityId, type AnimationId } from "@/lib/atlas/types";
-import { Smartphone, Tablet, Monitor } from "lucide-react";
+import { Smartphone, Tablet, Monitor, Undo2, Redo2 } from "lucide-react";
 
 interface Msg {
   role: "user" | "assistant";
@@ -94,11 +94,16 @@ export default function BuilderUI() {
     updateProject,
     addProject,
     removeProject,
+    moveProject,
     setProjectThumbnail,
     addSkill,
     removeSkill,
     savePortfolio,
     createPortfolio,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = usePortfolioStore();
 
   const baseTheme = THEMES[themeId];
@@ -115,6 +120,22 @@ export default function BuilderUI() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
+
+  // Undo/redo keyboard shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      }
+      if ((e.metaKey || e.ctrlKey) && (e.key === "y" || (e.key === "z" && e.shiftKey))) {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
 
   const send = useCallback(
     async (text: string) => {
@@ -539,6 +560,15 @@ export default function BuilderUI() {
 
           {/* Actions */}
           <div className="flex flex-wrap items-center gap-2">
+            {/* Undo/Redo */}
+            <div className="flex items-center gap-0.5 mr-1">
+              <button onClick={undo} disabled={!canUndo} title="Undo (Cmd+Z)" className="w-7 h-7 rounded flex items-center justify-center text-foreground/50 hover:text-foreground disabled:opacity-30 transition-colors" aria-label="Undo">
+                <Undo2 className="w-3.5 h-3.5" />
+              </button>
+              <button onClick={redo} disabled={!canRedo} title="Redo (Cmd+Shift+Z)" className="w-7 h-7 rounded flex items-center justify-center text-foreground/50 hover:text-foreground disabled:opacity-30 transition-colors" aria-label="Redo">
+                <Redo2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
             <Button size="sm" onClick={handleSave} disabled={saving} data-cursor="save" className="bg-foreground text-background hover:bg-accent text-xs h-8">
               {saving ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
               {saving ? "Saving" : dirty ? "Save" : "Saved"}

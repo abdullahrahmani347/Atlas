@@ -56,6 +56,7 @@ export default function MultiPagePreview({
     setProjectThumbnail,
     addSkill,
     removeSkill,
+    moveProject,
   } = usePortfolioStore();
 
   const cardBg = dark ? "rgba(242,239,230,0.015)" : "rgba(8,7,12,0.015)";
@@ -172,6 +173,7 @@ export default function MultiPagePreview({
           titleFont={titleFont}
           bodyFont={bodyFont}
           navigateTo={navigateTo}
+          moveProject={moveProject}
         />
       )}
 
@@ -693,6 +695,7 @@ function WorkPageWithFilters({
   titleFont,
   bodyFont,
   navigateTo,
+  moveProject,
 }: {
   projects: any[];
   template: string;
@@ -705,6 +708,7 @@ function WorkPageWithFilters({
   titleFont: string;
   bodyFont: string;
   navigateTo: (page: any, slug?: string) => void;
+  moveProject: (index: number, direction: "up" | "down") => void;
 }) {
   const [search, setSearch] = useState("");
   const [filterDomain, setFilterDomain] = useState<string>("all");
@@ -818,13 +822,36 @@ function WorkPageWithFilters({
 
       {/* Project grid */}
       <div className={template === "grid" ? "grid grid-cols-2 gap-2" : "space-y-2"}>
-        {filtered.map((p, i) => (
-          <button
+        {filtered.map((p, i) => {
+          const originalIndex = projects.indexOf(p);
+          return (
+          <div
             key={i}
-            onClick={() => navigateTo("case-study", p.slug)}
-            className="group relative p-3 text-left transition-colors hover:bg-foreground/[0.03]"
+            className="group/proj-card relative p-3 transition-colors hover:bg-foreground/[0.03]"
             style={{ borderRadius: radius, background: cardBg, border: `1px solid ${previewBorder}` }}
           >
+            {/* Reorder buttons */}
+            {sortBy === "default" && filterDomain === "all" && !search && (
+              <div className="absolute top-2 right-2 flex flex-col gap-0.5 opacity-0 group-hover/proj-card:opacity-100 transition-opacity z-10">
+                <button
+                  onClick={(e) => { e.stopPropagation(); moveProject(originalIndex, "up"); }}
+                  disabled={originalIndex === 0}
+                  className="w-5 h-5 rounded flex items-center justify-center text-foreground/40 hover:text-accent disabled:opacity-20 bg-background/50"
+                  aria-label="Move up"
+                >
+                  <span style={{ fontSize: "10px" }}>↑</span>
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); moveProject(originalIndex, "down"); }}
+                  disabled={originalIndex === projects.length - 1}
+                  className="w-5 h-5 rounded flex items-center justify-center text-foreground/40 hover:text-accent disabled:opacity-20 bg-background/50"
+                  aria-label="Move down"
+                >
+                  <span style={{ fontSize: "10px" }}>↓</span>
+                </button>
+              </div>
+            )}
+            <button onClick={() => navigateTo("case-study", p.slug)} className="w-full text-left">
             {template !== "minimal" && template !== "brutalist" && p.thumbnail && (
               <img src={p.thumbnail} alt={p.name} className="w-full aspect-[4/3] object-cover mb-2" style={{ borderRadius: Math.max(radius - 2, 0) }} />
             )}
@@ -838,9 +865,11 @@ function WorkPageWithFilters({
                 ))}
               </div>
             )}
-            <div className="label-mono mt-2 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: theme.primary, fontSize: "9px" }}>View case study →</div>
-          </button>
-        ))}
+            <div className="label-mono mt-2 opacity-0 group-hover/proj-card:opacity-100 transition-opacity" style={{ color: theme.primary, fontSize: "9px" }}>View case study →</div>
+            </button>
+          </div>
+          );
+        })}
         {filtered.length === 0 && projects.length > 0 && (
           <div className="text-center py-6 label-mono text-foreground/30">No projects match your search.</div>
         )}

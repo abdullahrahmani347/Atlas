@@ -53,6 +53,12 @@ interface PortfolioState {
   currentProjectSlug: string | null;
   navigateTo: (page: PageId, projectSlug?: string) => void;
 
+  // Undo/redo
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+
   dirty: boolean;
   saving: boolean;
   publishing: boolean;
@@ -63,6 +69,7 @@ interface PortfolioState {
   updateProject: (index: number, patch: Partial<PortfolioProject>) => void;
   addProject: () => void;
   removeProject: (index: number) => void;
+  moveProject: (index: number, direction: "up" | "down") => void;
   setProjectThumbnail: (index: number, dataUri: string) => void;
   addSkill: (skill: string) => void;
   removeSkill: (index: number) => void;
@@ -125,7 +132,36 @@ const EMPTY_STATE = {
   dirty: false,
   saving: false,
   publishing: false,
+  canUndo: false,
+  canRedo: false,
 };
+
+// History stacks for undo/redo
+const undoStack: Partial<PortfolioState>[] = [];
+const redoStack: Partial<PortfolioState>[] = [];
+const MAX_HISTORY = 30;
+
+// Fields to snapshot for undo
+const SNAPSHOT_KEYS: (keyof PortfolioState)[] = [
+  "heroHeadline", "heroSubhead", "about", "aboutLong", "philosophy", "process",
+  "projects", "skills", "cta", "sections", "email", "location", "availability",
+  "template", "theme", "customColor", "fontPair", "density", "animation",
+  "customCss", "dark", "radius", "fontSize", "tone", "heroStyle",
+];
+
+function snapshot(s: PortfolioState): Partial<PortfolioState> {
+  const snap: any = {};
+  for (const key of SNAPSHOT_KEYS) {
+    snap[key] = s[key];
+  }
+  return snap;
+}
+
+function pushUndo(s: PortfolioState) {
+  undoStack.push(snapshot(s));
+  if (undoStack.length > MAX_HISTORY) undoStack.shift();
+  redoStack.length = 0;
+}
 
 function genId(): string {
   return Math.random().toString(36).slice(2, 10);
@@ -135,7 +171,26 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   ...EMPTY_STATE,
   savedPortfolios: [],
 
-  setField: (key, value) => set({ [key]: value, dirty: true } as any),
+  setField: (key, value) => {
+    pushUndo(get());
+    set({ [key]: value, dirty: true, canUndo: true, canRedo: redoStack.length > 0 } as any);
+  },
+
+  undo: () => {
+    const s = get();
+    if (undoStack.length === 0) return;
+    redoStack.push(snapshot(s));
+    const prev = undoStack.pop()!;
+    set({ ...prev, dirty: true, canUndo: undoStack.length > 0, canRedo: true } as any);
+  },
+
+  redo: () => {
+    const s = get();
+    if (redoStack.length === 0) return;
+    undoStack.push(snapshot(s));
+    const next = redoStack.pop()!;
+    set({ ...next, dirty: true, canUndo: true, canRedo: redoStack.length > 0 } as any);
+  },
 
   navigateTo: (page, projectSlug) =>
     set({ currentPage: page, currentProjectSlug: projectSlug ?? null }),
@@ -200,6 +255,15 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
       projects: s.projects.filter((_, i) => i !== index),
       dirty: true,
     })),
+
+  moveProject: (index, direction) =>
+    set((s) => {
+      const newIndex = direction === "up" ? index - 1 : index + 1;
+      if (newIndex < 0 || newIndex >= s.projects.length) return s;
+      const projects = [...s.projects];
+      [projects[index], projects[newIndex]] = [projects[newIndex], projects[index]];
+      return { projects, dirty: true };
+    }),
 
   setProjectThumbnail: (index, dataUri) =>
     set((s) => {
