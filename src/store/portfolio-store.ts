@@ -15,6 +15,8 @@ import type {
   FontPairId,
   DensityId,
   AnimationId,
+  BackgroundId,
+  LanguageId,
 } from "@/lib/atlas/types";
 import { SECTION_TYPE_PLACEHOLDERS, slugify } from "@/lib/atlas/types";
 
@@ -41,6 +43,8 @@ interface PortfolioState {
   density: DensityId;
   animation: AnimationId;
   customCss: string;
+  background: BackgroundId;
+  language: LanguageId;
   dark: boolean;
   radius: number;
   fontSize: number;
@@ -121,6 +125,8 @@ const EMPTY_STATE = {
   density: "comfortable" as DensityId,
   animation: "subtle" as AnimationId,
   customCss: "",
+  background: "none" as BackgroundId,
+  language: "en" as LanguageId,
   dark: true,
   radius: 8,
   fontSize: 16,

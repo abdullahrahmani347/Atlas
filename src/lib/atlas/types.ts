@@ -144,7 +144,7 @@ export const PAGES: PageMeta[] = [
 
 // ---------- Templates & Themes ----------
 
-export type TemplateId = "editorial" | "grid" | "minimal" | "brutalist";
+export type TemplateId = "editorial" | "grid" | "minimal" | "brutalist" | "magazine" | "classic" | "startup" | "photographer" | "terminal" | "writer";
 export type ThemeId = "vermillion" | "ink" | "indigo" | "teal" | "rose";
 export type ToneId = "confident" | "understated" | "bold" | "academic";
 export type HeroStyle = "editorial" | "showcase" | "split" | "typewriter";
@@ -182,6 +182,12 @@ export const TEMPLATES: { id: TemplateId; name: string; description: string }[] 
   { id: "grid", name: "Grid", description: "Two-column projects, tighter rhythm" },
   { id: "minimal", name: "Minimal", description: "Restrained, small type, lots of negative space" },
   { id: "brutalist", name: "Brutalist", description: "Mono, sharp corners, high contrast, raw" },
+  { id: "magazine", name: "Magazine", description: "Bold serif, drop caps, pull quotes, multi-column" },
+  { id: "classic", name: "Classic", description: "Centered, timeless, traditional portfolio" },
+  { id: "startup", name: "Startup", description: "Bold sans, gradient accents, modern SaaS feel" },
+  { id: "photographer", name: "Photographer", description: "Full-bleed images, minimal text, gallery-first" },
+  { id: "terminal", name: "Terminal", description: "Green-on-black, monospace, code-block aesthetic" },
+  { id: "writer", name: "Writer", description: "Ultra-minimal, wide margins, serif body, reading-first" },
 ];
 
 export type FontPairId = "serif-sans" | "sans-mono" | "serif-mono" | "all-sans" | "all-mono";
@@ -196,6 +202,26 @@ export const FONT_PAIRS: { id: FontPairId; name: string; heading: string; body: 
 
 export type DensityId = "comfortable" | "compact";
 export type AnimationId = "none" | "subtle" | "bold";
+export type BackgroundId = "none" | "mesh" | "particles" | "grid-pulse" | "noise";
+export type LanguageId = "en" | "es" | "fr" | "de" | "ja" | "pt" | "zh";
+
+export const BACKGROUNDS: { id: BackgroundId; name: string; description: string }[] = [
+  { id: "none", name: "None", description: "Solid background" },
+  { id: "mesh", name: "Gradient Mesh", description: "Animated gradient blobs" },
+  { id: "particles", name: "Particles", description: "Floating dot field" },
+  { id: "grid-pulse", name: "Grid Pulse", description: "Subtle grid lines that pulse" },
+  { id: "noise", name: "Noise", description: "Film grain texture overlay" },
+];
+
+export const LANGUAGES: { id: LanguageId; name: string; flag: string }[] = [
+  { id: "en", name: "English", flag: "🇬🇧" },
+  { id: "es", name: "Español", flag: "🇪🇸" },
+  { id: "fr", name: "Français", flag: "🇫🇷" },
+  { id: "de", name: "Deutsch", flag: "🇩🇪" },
+  { id: "ja", name: "日本語", flag: "🇯🇵" },
+  { id: "pt", name: "Português", flag: "🇵🇹" },
+  { id: "zh", name: "中文", flag: "🇨🇳" },
+];
 
 // ---------- Portfolio ----------
 
@@ -222,6 +248,8 @@ export interface Portfolio {
   density: DensityId;
   animation: AnimationId;
   customCss: string;
+  background: BackgroundId;
+  language: LanguageId;
   dark: boolean;
   radius: number;
   fontSize: number;

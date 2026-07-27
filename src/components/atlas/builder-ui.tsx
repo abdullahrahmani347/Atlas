@@ -34,7 +34,7 @@ import CommandPalette from "./command-palette";
 import SkillSuggestions from "./skill-suggestions";
 import MultiPagePreview from "./multi-page-preview";
 import { usePortfolioStore } from "@/store/portfolio-store";
-import { THEMES, TEMPLATES, TONES, HERO_STYLES, FONT_PAIRS, type TemplateId, type ThemeId, type ToneId, type HeroStyle, type FontPairId, type DensityId, type AnimationId } from "@/lib/atlas/types";
+import { THEMES, TEMPLATES, TONES, HERO_STYLES, FONT_PAIRS, BACKGROUNDS, LANGUAGES, type TemplateId, type ThemeId, type ToneId, type HeroStyle, type FontPairId, type DensityId, type AnimationId, type BackgroundId, type LanguageId } from "@/lib/atlas/types";
 import { Smartphone, Tablet, Monitor, Undo2, Redo2 } from "lucide-react";
 
 interface Msg {
@@ -83,6 +83,8 @@ export default function BuilderUI() {
     density,
     animation,
     customCss,
+    background,
+    language,
     dark,
     radius,
     fontSize,
@@ -150,7 +152,7 @@ export default function BuilderUI() {
         const res = await fetch("/api/atlas/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: next, tone }),
+          body: JSON.stringify({ messages: next, tone, language }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
@@ -188,7 +190,7 @@ export default function BuilderUI() {
         setGeneratingPreview(false);
       }
     },
-    [loading, messages, toast, setFromParsed, tone]
+    [loading, messages, toast, setFromParsed, tone, language]
   );
 
   // Listen for onboarding completion events
@@ -542,6 +544,39 @@ export default function BuilderUI() {
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* Background + Language */}
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            {/* Animated background */}
+            <div>
+              <div className="label-mono text-foreground/40 mb-2">Background</div>
+              <div className="flex flex-wrap gap-1">
+                {BACKGROUNDS.map(b => (
+                  <button
+                    key={b.id}
+                    onClick={() => setField("background", b.id as BackgroundId)}
+                    title={b.description}
+                    className={`px-2 py-0.5 rounded text-[11px] border transition-all ${background === b.id ? "border-accent/40 bg-accent/[0.08] text-foreground" : "border-transparent text-foreground/50 hover:text-foreground"}`}
+                  >
+                    {b.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Language */}
+            <div>
+              <div className="label-mono text-foreground/40 mb-2">Language</div>
+              <select
+                value={language}
+                onChange={(e) => setField("language", e.target.value as LanguageId)}
+                className="w-full bg-transparent border border-border rounded px-2 py-1 text-[11px] outline-none focus:border-accent"
+                style={{ color: "var(--foreground)" }}
+              >
+                {LANGUAGES.map(l => <option key={l.id} value={l.id} style={{ background: "#08070C" }}>{l.flag} {l.name}</option>)}
+              </select>
             </div>
           </div>
 

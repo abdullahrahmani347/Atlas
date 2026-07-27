@@ -13,6 +13,7 @@ interface AtlasChatRequest {
   messages: ChatMessage[];
   persona?: string;
   tone?: string;
+  language?: string;
 }
 
 const TONE_INSTRUCTIONS: Record<string, string> = {
@@ -20,6 +21,16 @@ const TONE_INSTRUCTIONS: Record<string, string> = {
   understated: "\n\nTONE: Understated. Fewer adjectives. Let the facts do the work. No buzzwords. Precise and measured.",
   bold: "\n\nTONE: Bold. Shorter sentences. Stronger verbs. One idea per sentence. End on the outcome, not the process.",
   academic: "\n\nTONE: Academic. Measured, contextual, evidence-led. Acknowledge constraints and tradeoffs where relevant.",
+};
+
+const LANGUAGE_INSTRUCTIONS: Record<string, string> = {
+  en: "",
+  es: "\n\nLANGUAGE: Write ALL content in Spanish.",
+  fr: "\n\nLANGUAGE: Write ALL content in French.",
+  de: "\n\nLANGUAGE: Write ALL content in German.",
+  ja: "\n\nLANGUAGE: Write ALL content in Japanese.",
+  pt: "\n\nLANGUAGE: Write ALL content in Portuguese.",
+  zh: "\n\nLANGUAGE: Write ALL content in Simplified Chinese.",
 };
 
 const ATLAS_SYSTEM_PROMPT = `You are Atlas — an AI portfolio architect embedded inside the Atlas platform demo. You help visitors describe themselves, then you draft real, ready-to-paste portfolio content with rich case studies.
@@ -92,7 +103,8 @@ export async function POST(req: NextRequest) {
         ? ATLAS_SYSTEM_PROMPT +
           "\n\nEXTRA: Be even more terse. Reply in under 80 words unless generating portfolio content."
         : ATLAS_SYSTEM_PROMPT
-      ) + (body.tone ? (TONE_INSTRUCTIONS[body.tone] || "") : "");
+      ) + (body.tone ? (TONE_INSTRUCTIONS[body.tone] || "") : "")
+        + (body.language ? (LANGUAGE_INSTRUCTIONS[body.language] || "") : "");
 
     const completion = await zai.chat.completions.create({
       messages: [
