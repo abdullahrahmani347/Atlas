@@ -52,8 +52,16 @@ export default function BuilderPage() {
             <span className="hidden sm:inline">Back to site</span>
           </Link>
           <div className="h-4 w-px bg-border" />
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-serif text-lg">Atlas</span>
+          <div className="flex items-center gap-1.5">
+            <img
+              src="/logo-mark.svg"
+              alt=""
+              width={20}
+              height={20}
+              className="w-5 h-5 rounded-[5px]"
+              draggable={false}
+            />
+            <span className="font-serif text-lg leading-none">Atlas</span>
             <span className="text-accent text-lg leading-none">.</span>
             <span className="label-mono text-foreground/40 ml-1">builder</span>
           </div>

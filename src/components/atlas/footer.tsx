@@ -78,8 +78,16 @@ export default function Footer() {
           <div className="grid grid-cols-2 md:grid-cols-12 gap-8 sm:gap-10">
             {/* Wordmark + tagline */}
             <div className="col-span-2 md:col-span-5">
-              <div className="flex items-baseline gap-1.5 mb-4">
-                <span className="font-serif text-4xl tracking-tight">Atlas</span>
+              <div className="flex items-center gap-2.5 mb-4">
+                <img
+                  src="/logo-mark.svg"
+                  alt=""
+                  width={40}
+                  height={40}
+                  className="w-10 h-10 rounded-[10px]"
+                  draggable={false}
+                />
+                <span className="font-serif text-4xl tracking-tight leading-none">Atlas</span>
                 <span className="text-accent text-4xl leading-none">.</span>
               </div>
               <p className="font-serif italic text-lg text-foreground/60 max-w-xs leading-snug">

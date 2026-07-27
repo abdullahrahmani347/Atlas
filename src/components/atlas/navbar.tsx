@@ -38,8 +38,16 @@ export default function Navbar() {
           }`}
         >
           {/* Logo */}
-          <a href="#top" className="flex items-baseline gap-1.5 group" aria-label="Atlas home">
-            <span className="font-serif text-2xl tracking-tight">Atlas</span>
+          <a href="#top" className="flex items-center gap-2 group" aria-label="Atlas home">
+            <img
+              src="/logo-mark.svg"
+              alt=""
+              width={28}
+              height={28}
+              className="w-7 h-7 rounded-[7px] transition-transform duration-500 group-hover:rotate-[-4deg] group-hover:scale-105"
+              draggable={false}
+            />
+            <span className="font-serif text-2xl tracking-tight leading-none">Atlas</span>
             <span className="text-accent text-2xl leading-none">.</span>
             <span className="label-mono text-foreground/40 hidden sm:inline ml-1">est. 2026</span>
           </a>

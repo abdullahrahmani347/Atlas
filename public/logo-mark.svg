@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Atlas mark">
+  <defs>
+    <linearGradient id="atlas-mark-vermillion" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B47"/>
+      <stop offset="100%" stop-color="#E8421F"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="15" fill="url(#atlas-mark-vermillion)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 19 48 L 32 16"/>
+    <path d="M 32 16 L 45 48"/>
+    <path d="M 24 37 L 40 37"/>
+  </g>
+  <circle cx="32" cy="9.2" r="4.2" fill="#0A0A0A"/>
+</svg>
