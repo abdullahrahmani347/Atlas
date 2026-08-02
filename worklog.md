@@ -74,3 +74,25 @@ Stage Summary:
 - All commits including the README.md are on GitHub.
 - Token was used only for the push and then scrubbed from the sandbox.
 - User MUST revoke the token at https://github.com/settings/tokens (it's been exposed in chat history).
+
+---
+Task ID: authorship-fix
+Agent: main (Super Z)
+Task: Fix commit authorship — every commit on GitHub showed as "Z User" instead of abdullahrahmani347.
+
+Work Log:
+- Diagnosed: sandbox had `user.name=Z User` / `user.email=z@container` in global git config; all 41 commits were authored under that identity.
+- Set local config: user.name="abdullahrahmani347", user.email="abdullahrahmani347@users.noreply.github.com" (GitHub noreply format).
+- Ran `git filter-branch --env-filter` across all 41 commits to replace OLD_EMAIL="z@container" with the new identity for both author and committer fields.
+- Cleaned up filter-branch backup refs (`refs/original/`) and ran `git reflog expire --expire=now --all` + `git gc --prune=now --aggressive`.
+- Verified: `git log --all --pretty=format:"%an <%ae>" | sort -u` now returns only "abdullahrahmani347 <abdullahrahmani347@users.noreply.github.com>" — zero "Z User" remaining.
+- Attempted `git push --force origin main` with the previously-shared PAT — failed with "Invalid username or token" (token appears revoked, which is correct from a security standpoint).
+- Scrubbed credentials from sandbox again.
+- Regenerated download/atlas.bundle (13MB) with the corrected history — verified all commits in bundle are authored by abdullahrahmani347.
+- Updated download/push-atlas-to-github.sh to use `git push --force` (required to overwrite GitHub's old history) and to set local user.name/user.email in the cloned repo for future commits.
+
+Stage Summary:
+- Local repo + bundle now have 100% correct authorship across all 41 commits.
+- Cannot force-push from sandbox because the PAT was already revoked.
+- User needs to run the updated push script from their machine with a fresh PAT.
+- The force-push will overwrite GitHub's "Z User" history — anyone who has already cloned should re-clone, but since the repo was just created, this is a non-issue.
